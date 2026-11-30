@@ -1,127 +1,189 @@
 import Link from "next/link";
+import { ArrowRight, BellRing, Briefcase, CalendarClock, CheckCircle2, Inbox, MessagesSquare, Send, Sparkles, Trophy } from "lucide-react";
 import { prisma } from "@/lib/db";
-import { STATUS_LABEL } from "@/lib/jobs";
-import { Empty, ScoreBadge, Stat, StatusBadge, fmtDate, timeAgo } from "@/components/ui";
+import { getProfile } from "@/lib/profile";
+import { STATUS_LABEL, STATUS_STYLE } from "@/lib/status";
+import { Card, CompanyAvatar, Empty, PageHeader, ScoreBadge, SourceTag, Stat, StatusBadge, fmtDate, timeAgo } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
-export default async function Dashboard() {
+const FUNNEL = ["APPLIED", "OA", "INTERVIEW", "OFFER", "REJECTED", "GHOSTED"] as const;
+
+export default async function Overview() {
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 86400000);
-  const [byStatus, appliedWeek, topNew, followUps, deadlines, activity, resumeCount, profile] = await Promise.all([
+  const dayAgo = new Date(now.getTime() - 86400000);
+  const [byStatus, appliedWeek, newToday, recent, followUps, deadlines, groups, resumeCount, { fields }] = await Promise.all([
     prisma.job.groupBy({ by: ["status"], _count: true }),
     prisma.job.count({ where: { appliedAt: { gte: weekAgo } } }),
-    prisma.job.findMany({ where: { status: "NEW" }, orderBy: [{ matchScore: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }], take: 8 }),
-    prisma.job.findMany({ where: { followUpAt: { lte: now }, status: { in: ["APPLIED", "OA", "INTERVIEW"] } }, orderBy: { followUpAt: "asc" }, take: 6 }),
-    prisma.job.findMany({ where: { deadline: { gte: new Date(now.getTime() - 86400000) }, status: { in: ["NEW", "SAVED"] } }, orderBy: { deadline: "asc" }, take: 6 }),
-    prisma.activity.findMany({ orderBy: { createdAt: "desc" }, take: 10, include: { job: { select: { id: true, title: true, company: true } } } }),
+    prisma.job.count({ where: { createdAt: { gte: dayAgo } } }),
+    prisma.job.findMany({
+      where: { status: { not: "DISMISSED" } },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+      select: { id: true, title: true, company: true, location: true, matchScore: true, status: true, source: true, sourceName: true, sourceRef: true, createdAt: true, postedAt: true },
+    }),
+    prisma.job.findMany({ where: { followUpAt: { lte: now }, status: { in: ["APPLIED", "OA", "INTERVIEW"] } }, orderBy: { followUpAt: "asc" }, take: 5 }),
+    prisma.job.findMany({ where: { deadline: { gte: dayAgo }, status: { in: ["NEW", "SAVED"] } }, orderBy: { deadline: "asc" }, take: 5 }),
+    prisma.job.groupBy({ by: ["sourceName"], where: { createdAt: { gte: weekAgo }, sourceName: { not: null } }, _count: true, orderBy: { _count: { sourceName: "desc" } }, take: 6 }),
     prisma.resume.count(),
-    prisma.profile.findUnique({ where: { id: 1 } }),
+    getProfile(),
   ]);
+
   const count = (s: string) => byStatus.find((b) => b.status === s)?._count ?? 0;
-  const applied = ["APPLIED", "OA", "INTERVIEW", "OFFER", "REJECTED", "GHOSTED"].reduce((a, s) => a + count(s), 0);
+  const applied = FUNNEL.reduce((a, s) => a + count(s), 0);
   const responded = ["OA", "INTERVIEW", "OFFER", "REJECTED"].reduce((a, s) => a + count(s), 0);
-  const profileEmpty = !profile || Object.keys((profile.fields as object) ?? {}).length < 3;
+  const firstName = fields.firstName || fields.fullName?.split(" ")[0] || "";
+  const hour = Number(now.toLocaleString("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }));
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const setupMissing = Object.keys(fields).length < 3 || resumeCount === 0;
+  const maxGroup = Math.max(1, ...groups.map((g) => g._count));
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="h1">Dashboard</h1>
-          <p className="muted">{now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</p>
-        </div>
-        <Link href="/jobs" className="btn-primary">Review new jobs ({count("NEW")})</Link>
-      </div>
+      <PageHeader
+        eyebrow={<span className="eyebrow">{now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}</span>}
+        title={`${greeting}${firstName ? `, ${firstName}` : ""}`}
+        description={count("NEW") ? `You have ${count("NEW")} new ${count("NEW") === 1 ? "job" : "jobs"} to review.` : "You're all caught up on new jobs."}
+        actions={
+          <Link href="/jobs?view=new" className="btn-primary">
+            Review new jobs <ArrowRight className="size-4" />
+          </Link>
+        }
+      />
 
-      {(profileEmpty || resumeCount === 0) && (
-        <div className="card border-amber-200 bg-amber-50">
-          <div className="font-medium text-amber-900">Finish setup to unlock autofill and matching</div>
-          <ul className="mt-1 list-disc pl-5 text-sm text-amber-800">
-            {profileEmpty && <li><Link className="underline" href="/profile">Fill in your profile</Link> — used to autofill every form.</li>}
-            {resumeCount === 0 && <li><Link className="underline" href="/resumes">Upload your 2–3 resumes</Link> — the AI picks the best one per job.</li>}
-            <li><Link className="underline" href="/settings">Install the Chrome extension and connect Telegram</Link>.</li>
-          </ul>
+      {setupMissing && (
+        <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center">
+          <Sparkles className="size-5 shrink-0 text-amber-600" />
+          <div className="flex-1 text-sm text-amber-900">
+            <span className="font-medium">Finish setup to unlock autofill and matching.</span>{" "}
+            {Object.keys(fields).length < 3 && "Fill in your profile. "}
+            {resumeCount === 0 && "Upload your resumes."}
+          </div>
+          <Link href={resumeCount === 0 ? "/resumes" : "/profile"} className="btn-secondary btn-sm">Continue setup</Link>
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        <Stat label="New jobs" value={count("NEW")} hint="waiting for review" />
-        <Stat label="Applied (7d)" value={appliedWeek} hint="goal: 5+/day" />
-        <Stat label="Total applied" value={applied} />
-        <Stat label="Response rate" value={applied ? `${Math.round((responded / applied) * 100)}%` : "—"} hint="OA, interview, offer, rejection" />
-        <Stat label="Interviews" value={count("INTERVIEW") + count("OA")} hint={`${count("OFFER")} offer(s)`} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <Stat label="New to review" value={count("NEW")} hint={`${newToday} found in the last 24h`} icon={Inbox} />
+        <Stat label="Applied this week" value={appliedWeek} hint="Aim for 5+ a day" icon={Send} />
+        <Stat label="Total applied" value={applied} hint={`${count("SAVED")} saved for later`} icon={CheckCircle2} />
+        <Stat label="Response rate" value={applied ? `${Math.round((responded / applied) * 100)}%` : "—"} hint="Assessments, interviews, offers, rejections" icon={MessagesSquare} />
+        <Stat label="Interviews" value={count("INTERVIEW") + count("OA")} hint={`${count("OFFER")} offer${count("OFFER") === 1 ? "" : "s"}`} icon={Trophy} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <section className="card lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold">Top new matches</h2>
-            <Link href="/jobs?status=NEW" className="text-sm text-brand-600 hover:underline">All new →</Link>
-          </div>
-          {topNew.length ? (
-            <ul className="divide-y divide-gray-100">
-              {topNew.map((j) => (
-                <li key={j.id} className="flex items-center gap-3 py-2.5">
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Card
+          className="xl:col-span-2"
+          title="Latest jobs"
+          description="Most recently found, across all sources"
+          bodyClassName=""
+          actions={
+            <Link href="/jobs?sort=newest" className="btn-ghost btn-sm text-brand-700!">
+              View all <ArrowRight className="size-3.5" />
+            </Link>
+          }
+        >
+          {recent.length ? (
+            <ul className="divide-y divide-slate-100">
+              {recent.map((j) => (
+                <li key={j.id} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50/70">
+                  <CompanyAvatar name={j.company} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/jobs/${j.id}`} className="line-clamp-1 text-sm font-medium text-slate-900 hover:text-brand-700">
+                      {j.title}
+                    </Link>
+                    <div className="flex min-w-0 items-center gap-2 text-xs text-slate-500">
+                      <span className="truncate">{j.company}{j.location ? ` · ${j.location}` : ""}</span>
+                      <span className="hidden sm:inline-flex"><SourceTag source={j.source} sourceName={j.sourceName} sourceRef={j.sourceRef} compact /></span>
+                    </div>
+                  </div>
+                  <span className="hidden text-xs whitespace-nowrap text-slate-400 sm:block">{timeAgo(j.postedAt ?? j.createdAt)}</span>
+                  <span className="hidden md:block"><StatusBadge status={j.status} /></span>
                   <ScoreBadge score={j.matchScore} />
-                  <Link href={`/jobs/${j.id}`} className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium hover:text-brand-700">{j.title}</div>
-                    <div className="truncate text-xs text-gray-500">{j.company}{j.location ? ` · ${j.location}` : ""} · {j.source} · {timeAgo(j.createdAt)}</div>
-                  </Link>
-                  {j.deadline && <span className="text-xs text-rose-600">due {fmtDate(j.deadline)}</span>}
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>No new jobs yet. Connect the Telegram group, or <Link className="text-brand-600 underline" href="/import">paste a post</Link>.</Empty>
+            <Empty icon={Briefcase} title="No jobs yet">Jobs appear here as your Telegram groups sync.</Empty>
           )}
-        </section>
+        </Card>
 
         <div className="space-y-6">
-          <section className="card">
-            <h2 className="mb-2 font-semibold">⏰ Upcoming deadlines</h2>
+          <Card title="Pipeline" description="Where your applications stand">
+            {applied ? (
+              <>
+                <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-100">
+                  {FUNNEL.map((s) => (count(s) ? <div key={s} className={STATUS_STYLE[s][1]} style={{ width: `${(count(s) / applied) * 100}%` }} title={`${STATUS_LABEL[s]}: ${count(s)}`} /> : null))}
+                </div>
+                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
+                  {FUNNEL.map((s) => (
+                    <div key={s} className="flex items-center justify-between text-sm">
+                      <dt className="flex items-center gap-2 text-slate-600">
+                        <span className={`size-2 rounded-full ${STATUS_STYLE[s][1]}`} />
+                        {STATUS_LABEL[s]}
+                      </dt>
+                      <dd className="font-medium text-slate-900 tabular-nums">{count(s)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            ) : (
+              <p className="muted">No applications yet. Mark jobs as applied to track them here.</p>
+            )}
+          </Card>
+
+          <Card title="Deadlines" actions={<CalendarClock className="size-4 text-slate-400" />} bodyClassName="">
             {deadlines.length ? (
-              <ul className="space-y-2 text-sm">
+              <ul className="divide-y divide-slate-100">
                 {deadlines.map((j) => (
-                  <li key={j.id} className="flex justify-between gap-2">
-                    <Link className="truncate hover:text-brand-700" href={`/jobs/${j.id}`}>{j.title} · {j.company}</Link>
-                    <span className="shrink-0 text-xs text-rose-600">{fmtDate(j.deadline)}</span>
+                  <li key={j.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
+                    <Link href={`/jobs/${j.id}`} className="min-w-0 truncate text-sm text-slate-700 hover:text-brand-700">
+                      {j.title} <span className="text-slate-400">· {j.company}</span>
+                    </Link>
+                    <span className="shrink-0 text-xs font-medium text-rose-600">{fmtDate(j.deadline)}</span>
                   </li>
                 ))}
               </ul>
-            ) : <p className="muted">Nothing due.</p>}
-          </section>
-          <section className="card">
-            <h2 className="mb-2 font-semibold">📬 Follow-ups due</h2>
+            ) : (
+              <p className="muted px-5 py-4">No upcoming deadlines.</p>
+            )}
+          </Card>
+
+          <Card title="Follow-ups due" actions={<BellRing className="size-4 text-slate-400" />} bodyClassName="">
             {followUps.length ? (
-              <ul className="space-y-2 text-sm">
+              <ul className="divide-y divide-slate-100">
                 {followUps.map((j) => (
-                  <li key={j.id} className="flex justify-between gap-2">
-                    <Link className="truncate hover:text-brand-700" href={`/jobs/${j.id}`}>{j.title} · {j.company}</Link>
+                  <li key={j.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
+                    <Link href={`/jobs/${j.id}`} className="min-w-0 truncate text-sm text-slate-700 hover:text-brand-700">
+                      {j.title} <span className="text-slate-400">· {j.company}</span>
+                    </Link>
                     <StatusBadge status={j.status} />
                   </li>
                 ))}
               </ul>
-            ) : <p className="muted">You&apos;re all caught up.</p>}
-          </section>
+            ) : (
+              <p className="muted px-5 py-4">Nothing to follow up on.</p>
+            )}
+          </Card>
+
+          {groups.length > 0 && (
+            <Card title="Top sources this week" bodyClassName="px-5 py-4 space-y-3">
+              {groups.map((g) => (
+                <Link key={g.sourceName} href={`/jobs?group=${encodeURIComponent(g.sourceName!)}`} className="block group">
+                  <div className="mb-1 flex justify-between text-sm">
+                    <span className="truncate text-slate-700 group-hover:text-brand-700">{g.sourceName}</span>
+                    <span className="text-slate-500 tabular-nums">{g._count}</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-slate-100">
+                    <div className="h-1.5 rounded-full bg-brand-500" style={{ width: `${(g._count / maxGroup) * 100}%` }} />
+                  </div>
+                </Link>
+              ))}
+            </Card>
+          )}
         </div>
       </div>
-
-      <section className="card">
-        <h2 className="mb-2 font-semibold">Recent activity</h2>
-        {activity.length ? (
-          <ul className="space-y-1.5 text-sm">
-            {activity.map((a) => (
-              <li key={a.id} className="flex gap-3">
-                <span className="w-20 shrink-0 text-xs text-gray-400">{timeAgo(a.createdAt)}</span>
-                <span className="min-w-0 truncate">
-                  {a.job ? <Link className="font-medium hover:text-brand-700" href={`/jobs/${a.job.id}`}>{a.job.title} · {a.job.company}</Link> : null}{" "}
-                  <span className="text-gray-500">{a.message.replace(/Status → (\w+)/, (_, s) => `→ ${STATUS_LABEL[s as keyof typeof STATUS_LABEL] ?? s}`)}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="muted">No activity yet.</p>}
-      </section>
     </div>
   );
 }

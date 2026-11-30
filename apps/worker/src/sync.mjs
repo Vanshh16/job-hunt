@@ -68,7 +68,14 @@ function messageLink(entity, id) {
 
 async function ingest(chatKey, entity, msg) {
   const text = fullText(msg);
-  const r = await api("/api/ingest/telegram", { chat: chatKey, messageId: msg.id, text, link: messageLink(entity, msg.id) });
+  const r = await api("/api/ingest/telegram", {
+    chat: chatKey,
+    chatTitle: entity.title || null,
+    messageId: msg.id,
+    date: msg.date || null,
+    text,
+    link: messageLink(entity, msg.id),
+  });
   if (r.jobsFound) console.log(`  #${msg.id}: ${r.jobsFound} job(s), ${r.created} new`);
 }
 

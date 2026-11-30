@@ -54,7 +54,9 @@ model Job {
   eligibility  String?
   deadline     DateTime?
   source       String // telegram | extension | manual
-  sourceRef    String?
+  sourceRef    String? // link back to the original post (t.me/… for Telegram)
+  sourceName   String? // human name of the source, e.g. the Telegram group title
+  postedAt     DateTime? // when the original post was published (Telegram message date)
   rawText      String?
   matchScore   Int?
   matchSummary String?
@@ -71,6 +73,8 @@ model Job {
 
   @@index([status])
   @@index([matchScore])
+  @@index([createdAt])
+  @@index([sourceName])
 }
 
 model Activity {

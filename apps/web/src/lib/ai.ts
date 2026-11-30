@@ -142,6 +142,7 @@ Score 0-100 overall fit considering: role match with target roles, experience re
 Heavily penalize jobs needing much more experience than the candidate has, or matching exclude keywords.
 If no resumes are provided, score from the candidate preferences alone and say in resumeAdvice that a resume should be uploaded for accurate matching.
 Evaluate EACH resume separately and pick the best one. If the best resume scores below 55 for this job, resumeAdvice must list concrete edits (skills/projects/keywords to add or reorder) the candidate should make manually; otherwise say which resume to use and why in one sentence.
+In summary, reason and resumeAdvice, refer to resumes by their label (e.g. "the Frontend resume"), never by resumeId.
 Fields: {"score":int,"summary":"1-2 sentences","bestResumeId":string|null,"resumeFit":[{"resumeId","score","reason"}],"matchedSkills":[],"missingSkills":[],"resumeAdvice":"","redFlags":[]}`;
 
 export async function matchJob(

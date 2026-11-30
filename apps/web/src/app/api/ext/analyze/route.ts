@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { bad, handler } from "@/lib/api";
 import { prisma } from "@/lib/db";
 import { extractJobs } from "@/lib/ai";
-import { companyFromUrl, dedupeKeyFor, normalizeUrl, scoreJob, upsertExtractedJob } from "@/lib/jobs";
+import { companyFromUrl, siteName, dedupeKeyFor, normalizeUrl, scoreJob, upsertExtractedJob } from "@/lib/jobs";
 
 export const maxDuration = 60;
 
@@ -21,7 +21,7 @@ export const POST = handler(async (req) => {
     // The page itself is where you apply (unless it's a Google Form link elsewhere).
     if (url && (!e.url || /linkedin\.com\/jobs|greenhouse|lever\.co|ashbyhq|workday|myworkdayjobs|smartrecruiters|docs\.google\.com\/forms/i.test(url))) e.url = url;
     const existing = await prisma.job.findUnique({ where: { dedupeKey: dedupeKeyFor({ url: e.url, company: e.company, title: e.title }) } });
-    job = existing ?? (await upsertExtractedJob(e, "extension", url, pageText))[0];
+    job = existing ?? (await upsertExtractedJob(e, "extension", url, pageText, { sourceName: siteName(url) }))[0];
   }
 
   if (force || job.matchScore == null) {

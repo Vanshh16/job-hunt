@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { AnswerForm } from "@/components/Forms";
+import { PageHeader } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Answer bank" };
 
 const STARTERS = [
   "Why do you want to join our company?",
@@ -17,20 +20,26 @@ export default async function AnswersPage() {
   const have = new Set(answers.map((a) => a.question.toLowerCase()));
   const missing = STARTERS.filter((s) => !have.has(s.toLowerCase()));
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="h1">Answer bank</h1>
-        <p className="muted">
-          Reusable answers to screening questions. The extension fills a field from here when the question closely matches, and the AI uses these as reference for new questions.
-          Save answers you liked straight from the extension with &ldquo;Save answers to bank&rdquo;.
-        </p>
-      </div>
+    <div className="max-w-3xl">
+      <PageHeader
+        title="Answer bank"
+        description={<>Reusable answers to screening questions. Autofill uses a saved answer when a question closely matches, and the AI uses them as reference. Save good answers from the extension with &ldquo;Save answers to bank&rdquo;.</>}
+      />
       {missing.length > 0 && (
-        <div className="text-sm text-gray-500">Common ones worth writing: {missing.map((m) => <span key={m} className="mr-1 mb-1 inline-block rounded bg-white px-2 py-0.5 ring-1 ring-gray-200">{m}</span>)}</div>
+        <div className="mb-4">
+          <div className="eyebrow mb-2">Worth writing</div>
+          <div className="flex flex-wrap gap-1.5">
+            {missing.map((m) => (
+              <span key={m} className="rounded-md bg-white px-2 py-1 text-xs text-slate-600 ring-1 ring-slate-200">{m}</span>
+            ))}
+          </div>
+        </div>
       )}
-      <AnswerForm />
       <div className="space-y-3">
-        {answers.map((a) => <AnswerForm key={a.id} a={a} />)}
+        <AnswerForm />
+        {answers.map((a) => (
+          <AnswerForm key={a.id} a={a} />
+        ))}
       </div>
     </div>
   );

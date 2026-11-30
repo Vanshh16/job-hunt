@@ -1,60 +1,94 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dbe7ff;
-  --color-brand-500: #3b6cf6;
-  --color-brand-600: #2852e0;
-  --color-brand-700: #1f41b5;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
 }
 
 html,
 body {
-  background: #f6f7fb;
-  color: #111827;
+  background: #f8fafc;
+  color: #0f172a;
+  font-feature-settings: "cv11", "ss01";
 }
 
+::selection {
+  background: var(--color-brand-100);
+}
+
+/* ---------- surfaces ---------- */
 @utility card {
-    @apply rounded-xl border border-gray-200 bg-white p-5 shadow-sm;
+  @apply rounded-xl border border-slate-200 bg-white;
+}
+@utility card-pad {
+  @apply rounded-xl border border-slate-200 bg-white p-5;
 }
 
+/* ---------- buttons ---------- */
 @utility btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-brand-200 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50;
 }
-
+@utility btn-sm {
+  @apply h-8 gap-1 rounded-md px-2.5 text-[13px];
+}
 @utility btn-primary {
-    @apply btn bg-brand-600 text-white hover:bg-brand-700;
+  @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700;
 }
-
 @utility btn-secondary {
-    @apply btn border border-gray-300 bg-white text-gray-800 hover:bg-gray-50;
+  @apply btn border border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-50 hover:text-slate-900;
 }
-
 @utility btn-ghost {
-    @apply btn text-gray-600 hover:bg-gray-100;
+  @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900;
 }
-
 @utility btn-danger {
-    @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50;
+  @apply btn border border-rose-200 bg-white text-rose-600 hover:bg-rose-50;
 }
 
+/* ---------- form controls ---------- */
 @utility input {
-    @apply w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+  @apply h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-100;
 }
-
+@utility textarea {
+  @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-relaxed text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-100;
+}
+@utility select {
+  @apply h-9 rounded-lg border border-slate-200 bg-white pr-8 pl-3 text-sm text-slate-700 shadow-xs outline-none focus:border-brand-500 focus:ring-3 focus:ring-brand-100;
+}
 @utility label {
-    @apply mb-1 block text-xs font-medium text-gray-600;
+  @apply mb-1.5 block text-[13px] font-medium text-slate-700;
+}
+@utility hint {
+  @apply mt-1 text-xs text-slate-500;
 }
 
+/* ---------- type ---------- */
 @utility h1 {
-    @apply text-2xl font-semibold tracking-tight;
+  @apply text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl;
 }
-
+@utility h2 {
+  @apply text-sm font-semibold text-slate-900;
+}
 @utility muted {
-    @apply text-sm text-gray-500;
+  @apply text-sm text-slate-500;
+}
+@utility eyebrow {
+  @apply text-[11px] font-semibold tracking-wider text-slate-500 uppercase;
+}
+@utility prose-pre {
+  @apply text-sm leading-relaxed break-words whitespace-pre-wrap text-slate-700;
+}
+@utility kbd {
+  @apply rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] text-slate-600;
 }
 
-@utility prose-pre {
-    @apply whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-800;
+select.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
 }

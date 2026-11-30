@@ -1,14 +1,15 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Check, Copy, Loader2, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { deleteJob, generateForJob, rescoreJob, updateJob } from "@/app/actions";
 
 const KINDS = [
   { k: "cover", label: "Cover letter" },
-  { k: "referral", label: "Referral ask (LinkedIn)" },
-  { k: "recruiter", label: "Cold email to recruiter" },
-  { k: "followup", label: "Follow-up email" },
-  { k: "thankyou", label: "Post-interview thank-you" },
+  { k: "referral", label: "Referral request" },
+  { k: "recruiter", label: "Recruiter email" },
+  { k: "followup", label: "Follow-up" },
+  { k: "thankyou", label: "Thank-you" },
 ] as const;
 
 export function AiWriter({ jobId, initialCover }: { jobId: string; initialCover: string | null }) {
@@ -20,49 +21,62 @@ export function AiWriter({ jobId, initialCover }: { jobId: string; initialCover:
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="card space-y-3">
-      <h2 className="font-semibold">✍️ AI writer</h2>
-      <div className="flex flex-wrap gap-1.5">
-        {KINDS.map((x) => (
-          <button key={x.k} onClick={() => setKind(x.k)} className={`rounded-full px-3 py-1 text-xs ${kind === x.k ? "bg-brand-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
-            {x.label}
-          </button>
-        ))}
-      </div>
-      <input className="input" placeholder="Optional instructions (e.g. mention my hackathon win, keep it short)" value={extra} onChange={(e) => setExtra(e.target.value)} />
-      <button
-        className="btn-primary"
-        disabled={pending}
-        onClick={() =>
-          start(async () => {
-            setErr("");
-            try {
-              setText(await generateForJob(jobId, kind, extra));
-            } catch (e) {
-              setErr(e instanceof Error ? e.message : "Failed");
-            }
-          })
-        }
-      >
-        {pending ? "Writing…" : "Generate"}
-      </button>
-      {err && <p className="text-sm text-red-600">{err}</p>}
-      {text && (
-        <div className="relative">
-          <textarea className="input min-h-64 font-[inherit] leading-relaxed" value={text} onChange={(e) => setText(e.target.value)} />
+    <section className="card">
+      <header className="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5">
+        <Sparkles className="size-4 text-brand-600" />
+        <h2 className="h2">AI writer</h2>
+      </header>
+      <div className="space-y-3 p-5">
+        <div className="inline-flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
+          {KINDS.map((x) => (
+            <button
+              key={x.k}
+              onClick={() => setKind(x.k)}
+              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${kind === x.k ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+            >
+              {x.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input className="input" placeholder="Optional: anything to emphasise (e.g. my hackathon win, keep it short)" value={extra} onChange={(e) => setExtra(e.target.value)} />
           <button
-            className="btn-secondary absolute top-2 right-2 px-2! py-1! text-xs!"
-            onClick={() => {
-              navigator.clipboard.writeText(text);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
-            }}
+            className="btn-primary shrink-0"
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                setErr("");
+                try {
+                  setText(await generateForJob(jobId, kind, extra));
+                } catch (e) {
+                  setErr(e instanceof Error ? e.message : "Failed");
+                }
+              })
+            }
           >
-            {copied ? "Copied ✓" : "Copy"}
+            {pending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+            {pending ? "Writing…" : "Generate"}
           </button>
         </div>
-      )}
-    </div>
+        {err && <p className="text-sm text-rose-600">{err}</p>}
+        {text && (
+          <div className="relative">
+            <textarea className="textarea min-h-72" value={text} onChange={(e) => setText(e.target.value)} />
+            <button
+              className="btn-secondary btn-sm absolute top-2 right-2"
+              onClick={() => {
+                navigator.clipboard.writeText(text);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              }}
+            >
+              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -74,48 +88,54 @@ export function JobEditor(props: { id: string; notes: string | null; followUpAt:
   const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
   return (
-    <div className="card space-y-3">
-      <h2 className="font-semibold">Notes & dates</h2>
-      <div>
-        <label className="label">Apply link</label>
-        <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} />
-      </div>
-      <div className="grid grid-cols-2 gap-3">
+    <section className="card">
+      <header className="border-b border-slate-100 px-5 py-3.5">
+        <h2 className="h2">Notes & reminders</h2>
+      </header>
+      <div className="space-y-4 p-5">
         <div>
-          <label className="label">Follow up on</label>
-          <input type="date" className="input" value={followUpAt} onChange={(e) => setFollow(e.target.value)} />
+          <label className="label">Apply link</label>
+          <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label">Follow up on</label>
+            <input type="date" className="input" value={followUpAt} onChange={(e) => setFollow(e.target.value)} />
+          </div>
+          <div>
+            <label className="label">Deadline</label>
+            <input type="date" className="input" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+          </div>
         </div>
         <div>
-          <label className="label">Deadline</label>
-          <input type="date" className="input" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+          <label className="label">Notes</label>
+          <textarea className="textarea min-h-28" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Referrer, recruiter, interview rounds…" />
         </div>
+        <button
+          className="btn-secondary w-full"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              await updateJob(props.id, { notes, followUpAt: followUpAt || null, deadline: deadline || null, url });
+              setSaved(true);
+              setTimeout(() => setSaved(false), 1500);
+            })
+          }
+        >
+          {saved ? <Check className="size-4 text-emerald-600" /> : pending ? <Loader2 className="size-4 animate-spin" /> : null}
+          {saved ? "Saved" : pending ? "Saving…" : "Save changes"}
+        </button>
       </div>
-      <div>
-        <label className="label">Notes (referrer, recruiter, interview rounds…)</label>
-        <textarea className="input min-h-28" value={notes} onChange={(e) => setNotes(e.target.value)} />
-      </div>
-      <button
-        className="btn-secondary"
-        disabled={pending}
-        onClick={() =>
-          start(async () => {
-            await updateJob(props.id, { notes, followUpAt: followUpAt || null, deadline: deadline || null, url });
-            setSaved(true);
-            setTimeout(() => setSaved(false), 1500);
-          })
-        }
-      >
-        {saved ? "Saved ✓" : pending ? "Saving…" : "Save"}
-      </button>
-    </div>
+    </section>
   );
 }
 
 export function RescoreButton({ id }: { id: string }) {
   const [pending, start] = useTransition();
   return (
-    <button className="btn-secondary" disabled={pending} onClick={() => start(() => rescoreJob(id))}>
-      {pending ? "Analyzing…" : "↻ Re-analyze"}
+    <button className="btn-ghost btn-sm" disabled={pending} onClick={() => start(() => rescoreJob(id))}>
+      <RefreshCw className={`size-3.5 ${pending ? "animate-spin" : ""}`} />
+      {pending ? "Analyzing…" : "Re-analyze"}
     </button>
   );
 }
@@ -123,8 +143,8 @@ export function RescoreButton({ id }: { id: string }) {
 export function DeleteJobButton({ id }: { id: string }) {
   const [pending, start] = useTransition();
   return (
-    <button className="btn-danger" disabled={pending} onClick={() => confirm("Delete this job permanently?") && start(() => deleteJob(id))}>
-      Delete
+    <button className="btn-ghost btn-sm text-rose-600! hover:bg-rose-50!" disabled={pending} onClick={() => confirm("Delete this job permanently?") && start(() => deleteJob(id))}>
+      <Trash2 className="size-3.5" /> Delete job
     </button>
   );
 }

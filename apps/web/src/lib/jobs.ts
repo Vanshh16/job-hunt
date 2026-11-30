@@ -3,9 +3,8 @@ import { prisma } from "./db";
 import { extractJobs, matchJob, matchJobs, type ExtractedJob, type MatchResult } from "./ai";
 import { getProfile } from "./profile";
 import { escapeHtml, notify } from "./telegram";
+export { STATUSES, PIPELINE, STATUS_LABEL } from "./status";
 
-export const STATUSES: JobStatus[] = ["NEW", "SAVED", "APPLIED", "OA", "INTERVIEW", "OFFER", "REJECTED", "GHOSTED", "DISMISSED"];
-export const PIPELINE: JobStatus[] = ["SAVED", "APPLIED", "OA", "INTERVIEW", "OFFER", "REJECTED", "GHOSTED"];
 
 export function normalizeUrl(url?: string | null) {
   if (!url) return null;
@@ -64,8 +63,25 @@ export async function logActivity(jobId: string | null, type: string, message: s
   await prisma.activity.create({ data: { jobId, type, message } });
 }
 
+export type SourceMeta = { sourceName?: string | null; postedAt?: Date | null };
+
+/** "linkedin.com", "boards.greenhouse.io"… for jobs saved from a web page. */
+export function siteName(url?: string | null) {
+  try {
+    return url ? new URL(url).hostname.replace(/^www\./, "") : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Insert (or find existing) job from extracted data. Returns [job, created]. */
-export async function upsertExtractedJob(e: ExtractedJob, source: string, sourceRef?: string, rawText?: string): Promise<[Job, boolean]> {
+export async function upsertExtractedJob(
+  e: ExtractedJob,
+  source: string,
+  sourceRef?: string,
+  rawText?: string,
+  meta: SourceMeta = {},
+): Promise<[Job, boolean]> {
   const dedupeKey = dedupeKeyFor({ url: e.url, company: e.company, title: e.title });
   const existing = await prisma.job.findUnique({ where: { dedupeKey } });
   if (existing) return [existing, false];
@@ -85,10 +101,12 @@ export async function upsertExtractedJob(e: ExtractedJob, source: string, source
       deadline: parseDate(e.deadline),
       source,
       sourceRef: sourceRef ?? null,
+      sourceName: meta.sourceName?.slice(0, 200) ?? null,
+      postedAt: meta.postedAt ?? null,
       rawText: rawText?.slice(0, 20000) ?? null,
     },
   });
-  await logActivity(job.id, "created", `Found via ${source}`);
+  await logActivity(job.id, "created", `Found via ${meta.sourceName ? `${source} · ${meta.sourceName}` : source}`);
   return [job, true];
 }
 
@@ -123,6 +141,7 @@ export async function notifyMatch(job: Job, match: MatchResult) {
     job.location ? `📍 ${escapeHtml(job.location)}` : "",
     job.experience ? `🧑‍💻 ${escapeHtml(job.experience)}` : "",
     job.deadline ? `⏰ Deadline: ${job.deadline.toDateString()}` : "",
+    job.sourceName ? `📣 From: ${job.sourceRef && /^https?:/.test(job.sourceRef) ? `<a href="${escapeHtml(job.sourceRef)}">${escapeHtml(job.sourceName)}</a>` : escapeHtml(job.sourceName)}` : "",
     "",
     escapeHtml(match.summary),
     resume ? `📄 Use resume: <b>${escapeHtml(resume.label)}</b>` : "",
@@ -135,11 +154,11 @@ export async function notifyMatch(job: Job, match: MatchResult) {
 }
 
 /** Full pipeline: text -> extracted jobs -> dedupe -> score -> notify. */
-export async function ingestText(text: string, source: string, sourceRef?: string, opts: { notify?: boolean } = {}) {
+export async function ingestText(text: string, source: string, sourceRef?: string, opts: { notify?: boolean } & SourceMeta = {}) {
   const extracted = await extractJobs(text);
   const results: { job: Job; created: boolean; score: number | null }[] = [];
   for (const e of extracted) {
-    const [job, created] = await upsertExtractedJob(e, source, sourceRef, text);
+    const [job, created] = await upsertExtractedJob(e, source, sourceRef, text, { sourceName: opts.sourceName, postedAt: opts.postedAt });
     results.push({ job, created, score: job.matchScore });
   }
 
@@ -183,14 +202,3 @@ export async function setStatus(jobId: string, status: JobStatus) {
   return job;
 }
 
-export const STATUS_LABEL: Record<JobStatus, string> = {
-  NEW: "New",
-  SAVED: "Saved",
-  APPLIED: "Applied",
-  OA: "Assessment",
-  INTERVIEW: "Interview",
-  OFFER: "Offer",
-  REJECTED: "Rejected",
-  GHOSTED: "Ghosted",
-  DISMISSED: "Dismissed",
-};

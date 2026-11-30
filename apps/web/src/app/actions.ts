@@ -279,3 +279,12 @@ export async function setTelegramChats(enabledIds: string[]) {
   revalidatePath("/settings");
   return { ok: true, count: ids.length };
 }
+
+// ---------- Bulk job actions ----------
+
+export async function bulkSetStatus(ids: string[], status: JobStatus) {
+  await assertSession();
+  for (const id of ids.slice(0, 200)) await setStatus(id, status);
+  revalidatePath("/", "layout");
+  return { updated: Math.min(ids.length, 200) };
+}

@@ -1,46 +1,64 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { BellRing } from "lucide-react";
 import { prisma } from "@/lib/db";
-import { PIPELINE, STATUS_LABEL } from "@/lib/jobs";
-import { ScoreBadge, fmtDate } from "@/components/ui";
+import { PIPELINE, STATUS_LABEL, STATUS_STYLE } from "@/lib/status";
+import { CompanyAvatar, PageHeader, ScoreBadge, fmtDate } from "@/components/ui";
 import { StatusSelect } from "@/components/JobActions";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Pipeline" };
 
 export default async function TrackerPage() {
   const jobs = await prisma.job.findMany({ where: { status: { in: PIPELINE } }, orderBy: { updatedAt: "desc" }, take: 500 });
   const now = Date.now();
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="h1">Application tracker</h1>
-        <p className="muted">Change a card&apos;s status from its dropdown. Applications with no reply for 30 days are auto-marked ghosted.</p>
-      </div>
-      <div className="flex gap-3 overflow-x-auto pb-4">
+    <div>
+      <PageHeader title="Pipeline" description="Applications by stage. Change a card's stage from its menu; anything with no reply for 30 days moves to Ghosted automatically." />
+      <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         {PIPELINE.map((s) => {
           const col = jobs.filter((j) => j.status === s);
           return (
-            <div key={s} className="w-64 shrink-0">
-              <div className="mb-2 flex items-center justify-between px-1 text-sm font-semibold text-gray-700">
-                {STATUS_LABEL[s]} <span className="rounded-full bg-gray-200 px-2 text-xs">{col.length}</span>
+            <div key={s} className="flex w-72 shrink-0 flex-col rounded-xl bg-slate-100/70 p-2">
+              <div className="flex items-center justify-between px-2 py-1.5">
+                <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <span className={`size-2 rounded-full ${STATUS_STYLE[s][1]}`} />
+                  {STATUS_LABEL[s]}
+                </span>
+                <span className="rounded-full bg-white px-2 py-0.5 text-xs font-medium text-slate-500 tabular-nums ring-1 ring-slate-200">{col.length}</span>
               </div>
-              <div className="space-y-2">
+              <div className="mt-1 space-y-2">
                 {col.map((j) => {
                   const due = j.followUpAt && j.followUpAt.getTime() <= now;
                   return (
-                    <div key={j.id} className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
-                      <div className="flex items-start justify-between gap-2">
-                        <Link href={`/jobs/${j.id}`} className="text-sm leading-snug font-medium hover:text-brand-700">{j.title}</Link>
+                    <div key={j.id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-xs transition-shadow hover:shadow-sm">
+                      <div className="flex items-start gap-2.5">
+                        <CompanyAvatar name={j.company} size="sm" />
+                        <div className="min-w-0 flex-1">
+                          <Link href={`/jobs/${j.id}`} className="line-clamp-2 text-sm leading-snug font-medium text-slate-900 hover:text-brand-700">
+                            {j.title}
+                          </Link>
+                          <div className="mt-0.5 truncate text-xs text-slate-500">{j.company}</div>
+                        </div>
                         <ScoreBadge score={j.matchScore} />
                       </div>
-                      <div className="mt-0.5 text-xs text-gray-500">{j.company}</div>
-                      <div className="mt-1 text-xs text-gray-400">
-                        {j.appliedAt ? `Applied ${fmtDate(j.appliedAt)}` : j.deadline ? `Due ${fmtDate(j.deadline)}` : ""}
-                        {due && <span className="ml-1 font-medium text-amber-600">· follow up!</span>}
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <span className="text-xs text-slate-500">
+                          {j.appliedAt ? `Applied ${fmtDate(j.appliedAt)}` : j.deadline ? `Due ${fmtDate(j.deadline)}` : ""}
+                        </span>
+                        {due && (
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700">
+                            <BellRing className="size-3" /> Follow up
+                          </span>
+                        )}
                       </div>
-                      <div className="mt-2"><StatusSelect id={j.id} status={j.status} /></div>
+                      <div className="mt-2">
+                        <StatusSelect id={j.id} status={j.status} size="sm" />
+                      </div>
                     </div>
                   );
                 })}
+                {!col.length && <div className="rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center text-xs text-slate-400">Nothing here</div>}
               </div>
             </div>
           );

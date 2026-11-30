@@ -1,106 +1,131 @@
 import Link from "next/link";
-import type { JobStatus, Prisma } from "@prisma/client";
+import type { Metadata } from "next";
+import { Briefcase, ChevronLeft, ChevronRight, Plus, SearchX } from "lucide-react";
 import { prisma } from "@/lib/db";
-import { STATUSES, STATUS_LABEL } from "@/lib/jobs";
-import { Empty, ScoreBadge, StatusBadge, fmtDate, timeAgo } from "@/components/ui";
-import { QuickActions } from "@/components/JobActions";
+import { PAGE_SIZE, VIEWS, activeFilterCount, filterWhere, orderBy, statusWhere, viewKey, type JobParams, type ViewKey } from "@/lib/jobQuery";
+import { Empty, PageHeader } from "@/components/ui";
+import { JobFilters } from "@/components/JobFilters";
+import { JobsTable, type JobRow } from "@/components/JobsTable";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Jobs" };
 
-type SP = Promise<{ status?: string; q?: string; min?: string; source?: string; sort?: string }>;
-
-export default async function JobsPage({ searchParams }: { searchParams: SP }) {
+export default async function JobsPage({ searchParams }: { searchParams: Promise<JobParams> }) {
   const sp = await searchParams;
-  const status = (STATUSES.includes(sp.status as JobStatus) ? sp.status : sp.status === "ALL" ? "ALL" : "NEW") as JobStatus | "ALL";
-  const min = Number(sp.min) || 0;
-  const where: Prisma.JobWhereInput = {
-    ...(status !== "ALL" ? { status } : { status: { not: "DISMISSED" } }),
-    ...(min ? { matchScore: { gte: min } } : {}),
-    ...(sp.source ? { source: sp.source } : {}),
-    ...(sp.q
-      ? { OR: [{ title: { contains: sp.q, mode: "insensitive" } }, { company: { contains: sp.q, mode: "insensitive" } }, { description: { contains: sp.q, mode: "insensitive" } }] }
-      : {}),
-  };
-  const orderBy: Prisma.JobOrderByWithRelationInput[] =
-    sp.sort === "recent" ? [{ createdAt: "desc" }] : sp.sort === "deadline" ? [{ deadline: { sort: "asc", nulls: "last" } }] : [{ matchScore: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }];
-  const [jobs, counts] = await Promise.all([
-    prisma.job.findMany({ where, orderBy, take: 200 }),
-    prisma.job.groupBy({ by: ["status"], _count: true }),
+  const view = viewKey(sp.view);
+  const page = Math.max(1, Number(sp.page) || 1);
+  const filters = filterWhere(sp);
+  const where = { AND: [filters, statusWhere(view)] };
+
+  const [jobs, total, statusCounts, groups] = await Promise.all([
+    prisma.job.findMany({
+      where,
+      orderBy: orderBy(sp.sort),
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      select: {
+        id: true, title: true, company: true, location: true, experience: true, url: true, source: true, sourceName: true,
+        sourceRef: true, matchScore: true, matchSummary: true, status: true, deadline: true, postedAt: true, createdAt: true,
+      },
+    }),
+    prisma.job.count({ where }),
+    prisma.job.groupBy({ by: ["status"], where: filters, _count: true }),
+    prisma.job.groupBy({ by: ["sourceName"], where: { sourceName: { not: null } }, _count: true, orderBy: { _count: { sourceName: "desc" } } }),
   ]);
-  const c = (s: string) => counts.find((x) => x.status === s)?._count ?? 0;
-  const qs = (patch: Record<string, string | undefined>) => {
-    const p = new URLSearchParams(Object.entries({ ...sp, ...patch }).filter(([, v]) => v) as [string, string][]);
-    return `/jobs?${p}`;
+
+  const countFor = (v: ViewKey) => {
+    const s = VIEWS[v].statuses;
+    return statusCounts.filter((c) => (s ? s.includes(c.status) : c.status !== "DISMISSED")).reduce((a, c) => a + c._count, 0);
   };
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const href = (patch: Record<string, string | undefined>) => {
+    const p = new URLSearchParams(Object.entries({ ...sp, ...patch }).filter(([, v]) => v) as [string, string][]);
+    return `/jobs${p.size ? `?${p}` : ""}`;
+  };
+  const rows: JobRow[] = jobs.map((j) => ({
+    ...j,
+    deadline: j.deadline?.toISOString() ?? null,
+    postedAt: j.postedAt?.toISOString() ?? null,
+    createdAt: j.createdAt.toISOString(),
+  }));
+  const filtered = activeFilterCount(sp) > 0;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="h1">Jobs</h1>
-          <p className="muted">Everything discovered from Telegram, the extension and manual imports, ranked by fit.</p>
-        </div>
-        <Link href="/import" className="btn-secondary">＋ Import / add job</Link>
-      </div>
-
-      <div className="flex flex-wrap gap-1.5">
-        {(["NEW", "SAVED", "APPLIED", "ALL", "DISMISSED"] as const).map((s) => (
-          <Link key={s} href={qs({ status: s })} className={`rounded-full px-3 py-1 text-sm ${status === s ? "bg-brand-600 text-white" : "bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50"}`}>
-            {s === "ALL" ? "All" : STATUS_LABEL[s]} {s !== "ALL" && <span className="opacity-70">{c(s)}</span>}
+    <div>
+      <PageHeader
+        title="Jobs"
+        description="Every job found from your Telegram groups, the extension and manual imports."
+        actions={
+          <Link href="/import" className="btn-primary">
+            <Plus className="size-4" /> Add jobs
           </Link>
-        ))}
+        }
+      />
+
+      {/* View tabs */}
+      <div className="-mx-4 mb-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <nav className="flex min-w-max gap-1 border-b border-slate-200">
+          {(Object.keys(VIEWS) as ViewKey[]).map((v) => {
+            const on = v === view;
+            return (
+              <Link
+                key={v}
+                href={href({ view: v === "all" ? undefined : v, page: undefined })}
+                className={`-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                  on ? "border-brand-600 text-brand-700" : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800"
+                }`}
+              >
+                {VIEWS[v].label}
+                <span className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${on ? "bg-brand-100 text-brand-700" : "bg-slate-100 text-slate-500"}`}>{countFor(v)}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
-      <form className="flex flex-wrap gap-2" action="/jobs">
-        <input type="hidden" name="status" value={status} />
-        <input name="q" defaultValue={sp.q} placeholder="Search title, company, skills…" className="input max-w-xs" />
-        <select name="min" defaultValue={sp.min ?? ""} className="input w-auto!">
-          <option value="">Any score</option>
-          <option value="50">50+</option>
-          <option value="65">65+</option>
-          <option value="80">80+</option>
-        </select>
-        <select name="source" defaultValue={sp.source ?? ""} className="input w-auto!">
-          <option value="">All sources</option>
-          <option value="telegram">Telegram</option>
-          <option value="extension">Extension</option>
-          <option value="manual">Manual</option>
-        </select>
-        <select name="sort" defaultValue={sp.sort ?? ""} className="input w-auto!">
-          <option value="">Best match</option>
-          <option value="recent">Most recent</option>
-          <option value="deadline">Deadline</option>
-        </select>
-        <button className="btn-secondary">Filter</button>
-      </form>
+      <div className="mb-4">
+        <JobFilters groups={groups.map((g) => ({ name: g.sourceName!, count: g._count }))} total={total} />
+      </div>
 
-      {jobs.length ? (
-        <ul className="card divide-y divide-gray-100 p-0!">
-          {jobs.map((j) => (
-            <li key={j.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center">
-              <div className="flex min-w-0 flex-1 items-start gap-3">
-                <ScoreBadge score={j.matchScore} />
-                <Link href={`/jobs/${j.id}`} className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate font-medium hover:text-brand-700">{j.title}</span>
-                    {status === "ALL" && <StatusBadge status={j.status} />}
-                  </div>
-                  <div className="truncate text-xs text-gray-500">
-                    {j.company}
-                    {j.location ? ` · ${j.location}` : ""}
-                    {j.experience ? ` · ${j.experience}` : ""}
-                    {` · ${j.source} · ${timeAgo(j.createdAt)}`}
-                    {j.deadline ? <span className="text-rose-600"> · due {fmtDate(j.deadline)}</span> : null}
-                  </div>
-                  {j.matchSummary && <div className="mt-0.5 line-clamp-1 text-xs text-gray-600">{j.matchSummary}</div>}
-                </Link>
+      {rows.length ? (
+        <>
+          <JobsTable rows={rows} />
+          {pages > 1 && (
+            <div className="mt-4 flex items-center justify-between text-sm text-slate-500">
+              <span>
+                Showing <span className="font-medium text-slate-900">{(page - 1) * PAGE_SIZE + 1}</span>–
+                <span className="font-medium text-slate-900">{Math.min(page * PAGE_SIZE, total)}</span> of {total}
+              </span>
+              <div className="flex gap-1.5">
+                {page > 1 ? (
+                  <Link href={href({ page: String(page - 1) })} className="btn-secondary btn-sm">
+                    <ChevronLeft className="size-4" /> Previous
+                  </Link>
+                ) : null}
+                <span className="flex items-center px-2 tabular-nums">
+                  {page} / {pages}
+                </span>
+                {page < pages ? (
+                  <Link href={href({ page: String(page + 1) })} className="btn-secondary btn-sm">
+                    Next <ChevronRight className="size-4" />
+                  </Link>
+                ) : null}
               </div>
-              <QuickActions id={j.id} status={j.status} url={j.url} />
-            </li>
-          ))}
-        </ul>
+            </div>
+          )}
+        </>
       ) : (
-        <Empty>No jobs here.</Empty>
+        <div className="card">
+          {filtered ? (
+            <Empty icon={SearchX} title="No jobs match these filters" action={<Link href={href({ q: undefined, type: undefined, remote: undefined, loc: undefined, source: undefined, group: undefined, min: undefined, posted: undefined, deadline: undefined, page: undefined })} className="btn-secondary">Clear filters</Link>}>
+              Try removing a filter or searching for something broader.
+            </Empty>
+          ) : (
+            <Empty icon={Briefcase} title={view === "all" ? "No jobs yet" : `Nothing in “${VIEWS[view].label}”`}>
+              {view === "all" ? "Jobs appear here as your Telegram groups are synced, or when you save one with the extension." : "Jobs you move to this stage will show up here."}
+            </Empty>
+          )}
+        </div>
       )}
     </div>
   );

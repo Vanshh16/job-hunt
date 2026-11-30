@@ -1,16 +1,20 @@
 import { headers } from "next/headers";
+import type { Metadata } from "next";
+import { CheckCircle2, Circle } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { TelegramTools } from "@/components/Forms";
 import { AI_MODEL } from "@/lib/ai";
 import { TelegramGroups, type ChatRow } from "@/components/TelegramGroups";
+import { Card, PageHeader } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Settings" };
 
 function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
-    <li className="flex items-center gap-2 text-sm">
-      <span className={ok ? "text-emerald-600" : "text-gray-300"}>{ok ? "✔" : "○"}</span>
-      <span className={ok ? "" : "text-gray-500"}>{children}</span>
+    <li className="flex items-center gap-3 py-2.5 text-sm">
+      {ok ? <CheckCircle2 className="size-4 shrink-0 text-emerald-600" /> : <Circle className="size-4 shrink-0 text-slate-300" />}
+      <span className={ok ? "text-slate-800" : "text-slate-500"}>{children}</span>
     </li>
   );
 }
@@ -39,63 +43,75 @@ export default async function SettingsPage() {
   }));
   const lastUpload = tgChats.reduce<Date | null>((m, c) => (!m || c.seenAt > m ? c.seenAt : m), null);
   const env = (k: string) => Boolean(process.env[k]);
+  const ist = (d: Date) => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="h1">Setup</h1>
-        <p className="muted">Connect the pieces. Full instructions are in the project README.</p>
+    <div className="max-w-4xl">
+      <PageHeader title="Settings" description="Connections and sync. Full setup steps are in the project README." />
+      <div className="space-y-6">
+        <div id="telegram-groups" className="scroll-mt-24">
+          <Card title="Telegram groups to read" description="Tick the groups and channels to scan for jobs. They're read every 20 minutes, and good matches are sent to your bot.">
+            <TelegramGroups chats={chatRows} lastUpload={lastUpload ? ist(lastUpload) : null} />
+          </Card>
+        </div>
+
+        <Card title="System status" bodyClassName="px-5 py-1">
+          <ul className="divide-y divide-slate-100">
+            <Check ok={env("GEMINI_API_KEY")}>
+              Gemini API key <span className="text-slate-400">· {AI_MODEL()}</span>
+            </Check>
+            <Check ok={env("API_TOKEN")}>API token for the extension and worker</Check>
+            <Check ok={Object.keys((profile?.fields as object) ?? {}).length >= 3}>Profile filled in</Check>
+            <Check ok={resumes > 0}>
+              {resumes} resume{resumes === 1 ? "" : "s"} uploaded
+            </Check>
+            <Check ok={env("TELEGRAM_BOT_TOKEN") && env("TELEGRAM_CHAT_ID")}>Telegram notification bot</Check>
+            <Check ok={tgCount > 0}>
+              Telegram sync{" "}
+              <span className="text-slate-400">· {lastTg ? `last post read ${ist(lastTg.createdAt)} · ${tgCount.toLocaleString("en-IN")} total` : "nothing read yet"}</span>
+            </Check>
+            <Check ok={env("CRON_SECRET")}>Daily digest schedule</Check>
+          </ul>
+        </Card>
+
+        <Card title="Chrome extension" description="Autofill applications and save jobs from any page.">
+          <ol className="list-decimal space-y-1.5 pl-5 text-sm text-slate-700">
+            <li>
+              Open <code className="kbd">chrome://extensions</code>, turn on <b>Developer mode</b>, click <b>Load unpacked</b> and choose the <code className="kbd">apps/extension</code> folder.
+            </li>
+            <li>
+              Pin it, click its icon, open <b>Settings</b> in the side panel and enter:
+            </li>
+          </ol>
+          <dl className="mt-4 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-slate-50 text-sm">
+            <div className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <dt className="text-slate-500">Dashboard URL</dt>
+              <dd className="font-mono text-slate-900">{origin}</dd>
+            </div>
+            <details className="px-4 py-3">
+              <summary className="cursor-pointer text-slate-500 select-none">
+                API token <span className="text-xs">(click to reveal)</span>
+              </summary>
+              <div className="mt-2 font-mono break-all text-slate-900">{process.env.API_TOKEN || "Set the API_TOKEN environment variable"}</div>
+            </details>
+          </dl>
+        </Card>
+
+        <Card title="Telegram notifications" description="Your personal bot that messages you good matches and the daily digest.">
+          <ol className="mb-4 list-decimal space-y-1.5 pl-5 text-sm text-slate-700">
+            <li>
+              In Telegram, message <b>@BotFather</b>, send <code className="kbd">/newbot</code>, and put the token in <code className="kbd">TELEGRAM_BOT_TOKEN</code>.
+            </li>
+            <li>
+              Open your new bot and press <b>Start</b>.
+            </li>
+            <li>
+              Click <b>Detect my chat ID</b>, put the number in <code className="kbd">TELEGRAM_CHAT_ID</code>, redeploy, then send a test.
+            </li>
+          </ol>
+          <TelegramTools />
+        </Card>
       </div>
-
-      <section className="card">
-        <h2 className="mb-2 font-semibold">Status</h2>
-        <ul className="space-y-1.5">
-          <Check ok={env("GEMINI_API_KEY")}>Gemini API key configured (model: {AI_MODEL()})</Check>
-          <Check ok={env("API_TOKEN")}>API token for the extension and worker</Check>
-          <Check ok={Object.keys((profile?.fields as object) ?? {}).length >= 3}>Profile filled</Check>
-          <Check ok={resumes > 0}>{resumes} resume(s) uploaded</Check>
-          <Check ok={env("TELEGRAM_BOT_TOKEN") && env("TELEGRAM_CHAT_ID")}>Telegram notifications bot</Check>
-          <Check ok={tgCount > 0}>
-            Telegram group sync {lastTg ? `— last message ingested ${lastTg.createdAt.toLocaleString("en-IN")}, ${tgCount} total` : "— no messages ingested yet"}
-          </Check>
-          <Check ok={env("CRON_SECRET")}>Daily digest cron secret</Check>
-        </ul>
-      </section>
-
-      <section className="card space-y-3">
-        <h2 className="font-semibold">1 · Chrome extension</h2>
-        <ol className="list-decimal space-y-1 pl-5 text-sm text-gray-700">
-          <li>Open <code className="rounded bg-gray-100 px-1">chrome://extensions</code>, turn on <b>Developer mode</b>, click <b>Load unpacked</b> and pick the <code className="rounded bg-gray-100 px-1">apps/extension</code> folder.</li>
-          <li>Pin it, click the icon, open <b>Settings</b> in the side panel, and enter:</li>
-        </ol>
-        <div className="grid gap-2 rounded-lg bg-gray-50 p-3 font-mono text-sm">
-          <div>Dashboard URL: <b>{origin}</b></div>
-          <details>
-            <summary className="cursor-pointer font-sans text-gray-600">API token (click to reveal)</summary>
-            <div className="mt-1 break-all">{process.env.API_TOKEN || "— set API_TOKEN env var —"}</div>
-          </details>
-        </div>
-      </section>
-
-      <section className="card space-y-3">
-        <h2 className="font-semibold">2 · Telegram notifications (your personal bot)</h2>
-        <ol className="list-decimal space-y-1 pl-5 text-sm text-gray-700">
-          <li>In Telegram, message <b>@BotFather</b> → <code>/newbot</code> → copy the token into <code>TELEGRAM_BOT_TOKEN</code>.</li>
-          <li>Open your new bot and press <b>Start</b>.</li>
-          <li>Click &ldquo;Detect my chat ID&rdquo;, put the number in <code>TELEGRAM_CHAT_ID</code>, redeploy, then send a test.</li>
-        </ol>
-        <TelegramTools />
-      </section>
-
-      <section id="telegram-groups" className="card space-y-3">
-        <div>
-          <h2 className="font-semibold">3 · Telegram groups to read</h2>
-          <p className="text-sm text-gray-700">
-            Tick the groups and channels the worker should scan for jobs. It reads them as you every 20 minutes (GitHub Actions), and new jobs are scored and pushed to your bot.
-          </p>
-        </div>
-        <TelegramGroups chats={chatRows} lastUpload={lastUpload ? lastUpload.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : null} />
-      </section>
     </div>
   );
 }
