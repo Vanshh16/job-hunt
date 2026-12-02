@@ -18,7 +18,7 @@ export default async function ResumesPage() {
       <div className="space-y-6">
         <Card title="Your resumes" description={`${resumes.length} uploaded`} bodyClassName="" actions={resumes.length > 0 ? undefined : null}>
           {resumes.length ? (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-zinc-100">
               {resumes.map((r) => (
                 <ResumeRow key={r.id} r={{ id: r.id, label: r.label, fileName: r.fileName, isDefault: r.isDefault, chars: r.text.length, createdAt: r.createdAt.toISOString() }} />
               ))}

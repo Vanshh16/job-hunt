@@ -28,12 +28,12 @@ function Spin({ on }: { on: boolean }) {
 function Section({ title, description, children, footer }: { title: string; description?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <section className="card">
-      <header className="border-b border-slate-100 px-5 py-4">
+      <header className="border-b border-zinc-100 px-5 py-4">
         <h2 className="h2">{title}</h2>
-        {description && <p className="mt-0.5 text-[13px] text-slate-500">{description}</p>}
+        {description && <p className="mt-0.5 text-[13px] text-zinc-500">{description}</p>}
       </header>
       <div className="p-5">{children}</div>
-      {footer && <footer className="flex items-center gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-3">{footer}</footer>}
+      {footer && <footer className="flex items-center gap-3 border-t border-zinc-100 bg-zinc-50/60 px-5 py-3">{footer}</footer>}
     </section>
   );
 }
@@ -59,15 +59,15 @@ export function ImportForm() {
       >
         <textarea name="text" className="textarea min-h-56" placeholder="Company X is hiring Frontend Interns! Batch 2025/26. Apply: https://…" required />
         {state?.results && (
-          <ul className="mt-4 divide-y divide-slate-100 rounded-lg border border-slate-200">
-            {state.results.length === 0 && <li className="p-3 text-sm text-slate-500">No job openings found in that text.</li>}
+          <ul className="mt-4 divide-y divide-zinc-100 rounded-lg border border-zinc-200">
+            {state.results.length === 0 && <li className="p-3 text-sm text-zinc-500">No job openings found in that text.</li>}
             {state.results.map((r) => (
               <li key={r.id} className="flex items-center gap-3 px-3 py-2.5 text-sm">
                 <ScoreBadge score={r.score} />
-                <Link href={`/jobs/${r.id}`} className="flex-1 font-medium text-slate-900 hover:text-brand-700">
-                  {r.title} <span className="font-normal text-slate-500">· {r.company}</span>
+                <Link href={`/jobs/${r.id}`} className="flex-1 font-medium text-zinc-900 hover:text-brand-700">
+                  {r.title} <span className="font-normal text-zinc-500">· {r.company}</span>
                 </Link>
-                <span className={`text-xs ${r.created ? "text-emerald-600" : "text-slate-400"}`}>{r.created ? "Added" : "Already saved"}</span>
+                <span className={`text-xs ${r.created ? "text-emerald-600" : "text-zinc-400"}`}>{r.created ? "Added" : "Already saved"}</span>
               </li>
             ))}
           </ul>
@@ -129,7 +129,7 @@ export function ResumeUpload() {
           <div><label className="label">Label</label><input name="label" className="input" placeholder="e.g. Frontend, Backend, Analytics" /></div>
           <div>
             <label className="label">PDF file</label>
-            <input name="file" type="file" accept=".pdf,.txt" required className="block w-full text-sm text-slate-600 file:mr-3 file:h-9 file:rounded-lg file:border file:border-slate-200 file:bg-white file:px-3 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-50" />
+            <input name="file" type="file" accept=".pdf,.txt" required className="block w-full text-sm text-zinc-600 file:mr-3 file:h-9 file:rounded-lg file:border file:border-zinc-200 file:bg-white file:px-3 file:text-sm file:font-medium file:text-zinc-700 hover:file:bg-zinc-50" />
           </div>
         </div>
       </Section>
@@ -147,15 +147,15 @@ export function ResumeRow({ r }: { r: { id: string; label: string; fileName: str
       </span>
       <div className="min-w-0 flex-1">
         <input
-          className="-ml-1.5 w-full max-w-xs rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium text-slate-900 outline-none hover:border-slate-200 focus:border-brand-500"
+          className="-ml-1.5 w-full max-w-xs rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium text-zinc-900 outline-none hover:border-zinc-200 focus:border-brand-500"
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           onBlur={() => label.trim() && label !== r.label && start(() => renameResume(r.id, label.trim()))}
           aria-label="Resume label"
         />
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-zinc-500">
           <a href={`/api/resumes/${r.id}/file`} target="_blank" className="hover:text-brand-700 hover:underline">{r.fileName}</a>
-          <span className="text-slate-300">·</span>
+          <span className="text-zinc-300">·</span>
           <span>{r.chars.toLocaleString("en-IN")} characters read</span>
         </div>
       </div>
@@ -184,7 +184,7 @@ export function RescoreAll() {
         <RefreshCw className={`size-4 ${pending ? "animate-spin" : ""}`} />
         {pending ? "Re-scoring…" : "Re-score open jobs"}
       </button>
-      <span className="text-sm text-slate-500">{msg || "Run after uploading or replacing a resume."}</span>
+      <span className="text-sm text-zinc-500">{msg || "Run after uploading or replacing a resume."}</span>
     </div>
   );
 }
@@ -230,7 +230,7 @@ export function ProfileForm({ defs, values }: { defs: ProfileFieldDef[]; values:
           </button>
         </div>
       </Section>
-      <div className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-5">
+      <div className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t border-zinc-200 bg-white/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-5">
         <button className="btn-primary" disabled={pending}>
           <Spin on={pending} /> {pending ? "Saving…" : "Save profile"}
         </button>
@@ -294,7 +294,7 @@ export function AnswerForm({ a }: { a?: { id: string; question: string; answer: 
           {pending ? <Spin on /> : a ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}
           {pending ? "Saving…" : a ? "Save" : "Add answer"}
         </button>
-        {a && <span className="text-xs text-slate-400">Used {a.uses} time{a.uses === 1 ? "" : "s"}</span>}
+        {a && <span className="text-xs text-zinc-400">Used {a.uses} time{a.uses === 1 ? "" : "s"}</span>}
         <Status state={state} />
         {a && (
           <button type="button" className="btn-ghost btn-sm ml-auto text-rose-600! hover:bg-rose-50!" onClick={() => confirm("Delete this answer?") && startDel(() => deleteAnswer(a.id))}>
@@ -323,11 +323,11 @@ export function TelegramTools() {
         </button>
       </div>
       {chats.map((c) => (
-        <div key={c.id} className="font-mono text-sm text-slate-700">
+        <div key={c.id} className="font-mono text-sm text-zinc-700">
           {c.name}: <b>{c.id}</b>
         </div>
       ))}
-      {msg && <p className="text-sm text-slate-600">{msg}</p>}
+      {msg && <p className="text-sm text-zinc-600">{msg}</p>}
     </div>
   );
 }

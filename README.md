@@ -90,7 +90,16 @@ Extras: right-click selected text (for example a LinkedIn "we're hiring" post) �
    Put the printed session string in `.env`. **Treat it like a password**: it is a logged-in session of your account.
 3. Choose groups: after the first sync, open the dashboard's **Setup → Telegram groups to read** and tick the groups/channels to scan (search box, "looks job-related" filter). The list refreshes every sync, so groups you join later appear automatically. `TELEGRAM_GROUPS` is optional — it only seeds the initial selection.
 4. Test once locally: `npm run sync`. The first run only imports the last 30 posts (`INITIAL_BACKFILL`).
-5. Automate it: in your GitHub repo → *Settings → Secrets and variables → Actions*, add `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `TELEGRAM_SESSION`, `APP_URL` and `API_TOKEN` (plus optional `TELEGRAM_GROUPS`). The workflow `.github/workflows/telegram-sync.yml` runs every 20 minutes (you can also trigger it manually from the Actions tab).
+5. Automate it — **main schedule (reliable, every 10 minutes):** the dashboard has a built-in sync at `/api/cron/telegram`.
+   1. In Vercel → *Settings → Environment Variables*, add `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` and `TELEGRAM_SESSION` (same values as the worker), then redeploy.
+   2. Create a free account at <https://cron-job.org> → *Create cronjob*:
+      - URL: `https://<your-app>.vercel.app/api/cron/telegram`
+      - Schedule: every 10 minutes
+      - *Advanced → Headers*: `Authorization` = `Bearer <your CRON_SECRET>`
+      - Request timeout: the maximum allowed (the sync can take a few minutes; it resumes next run if cut short)
+   3. Check **Settings → Telegram sync** on the dashboard: it shows the last run. "Sync now" runs one immediately.
+
+   **Backup schedule:** in your GitHub repo → *Settings → Secrets and variables → Actions*, add `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `TELEGRAM_SESSION`, `APP_URL` and `API_TOKEN` (plus optional `TELEGRAM_GROUPS`). The workflow `.github/workflows/telegram-sync.yml` is scheduled every 20 minutes, but GitHub runs free schedules only every few hours in practice — hence the cron-job.org trigger above.
 
 Want it instant instead of every 20 minutes? Run `npm run watch` on any always-on machine (Railway, Fly.io, a Raspberry Pi) instead of GitHub Actions.
 

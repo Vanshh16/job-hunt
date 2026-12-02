@@ -15,7 +15,7 @@ function LoginForm() {
           <span className="mb-4 flex size-11 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
             <Briefcase className="size-5" />
           </span>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Sign in to Job Hunt</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-900">Sign in to Job Hunt</h1>
           <p className="muted mt-1">Your personal application copilot</p>
         </div>
         <form action={action} className="card-pad space-y-4 shadow-sm">

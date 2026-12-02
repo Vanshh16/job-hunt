@@ -40,10 +40,13 @@ const GROUPS: { label: string; links: { href: string; label: string; icon: Lucid
 function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2.5">
-      <span className="flex size-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
+      <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] ring-1 ring-white/10">
         <Briefcase className="size-4" strokeWidth={2.25} />
       </span>
-      <span className="text-[15px] font-semibold tracking-tight text-slate-900">Job Hunt</span>
+      <span className="leading-tight">
+        <span className="block text-[15px] font-semibold tracking-tight text-white">Job Hunt</span>
+        <span className="block text-[11px] text-zinc-400">Application copilot</span>
+      </span>
     </Link>
   );
 }
@@ -57,21 +60,23 @@ export function Nav() {
   return (
     <>
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur md:hidden">
+      <header className="sticky top-0 z-20 bg-ink-950 md:hidden">
         <div className="flex h-14 items-center justify-between px-4">
           <Logo />
           <form action={logout}>
-            <button className="btn-ghost btn-sm" aria-label="Sign out">
+            <button className="flex size-9 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/5 hover:text-white" aria-label="Sign out">
               <LogOut className="size-4" />
             </button>
           </form>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-2.5">
           {all.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium ${isActive(l.href) ? "bg-brand-50 text-brand-700" : "text-slate-600"}`}
+              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium ${
+                isActive(l.href) ? "bg-white/10 text-white" : "text-zinc-400 hover:text-zinc-200"
+              }`}
             >
               <l.icon className="size-3.5" />
               {l.label}
@@ -81,14 +86,14 @@ export function Nav() {
       </header>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-slate-200 bg-white md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-ink-950 md:flex">
         <div className="flex h-16 items-center px-5">
           <Logo />
         </div>
-        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3">
+        <nav className="flex-1 space-y-7 overflow-y-auto px-3 py-4">
           {GROUPS.map((g) => (
             <div key={g.label}>
-              <div className="eyebrow mb-1.5 px-2.5">{g.label}</div>
+              <div className="mb-2 px-3 text-[11px] font-medium tracking-wider text-zinc-500 uppercase">{g.label}</div>
               <ul className="space-y-0.5">
                 {g.links.map((l) => {
                   const active = isActive(l.href);
@@ -96,11 +101,12 @@ export function Nav() {
                     <li key={l.href}>
                       <Link
                         href={l.href}
-                        className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
-                          active ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                          active ? "bg-white/[0.08] text-white" : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
                         }`}
                       >
-                        <l.icon className={`size-4 ${active ? "text-brand-600" : "text-slate-400 group-hover:text-slate-500"}`} />
+                        {active && <span className="absolute top-1/2 -left-3 h-5 w-1 -translate-y-1/2 rounded-r-full bg-brand-500" />}
+                        <l.icon className={`size-4 ${active ? "text-brand-300" : "text-zinc-500 group-hover:text-zinc-300"}`} />
                         {l.label}
                       </Link>
                     </li>
@@ -110,10 +116,10 @@ export function Nav() {
             </div>
           ))}
         </nav>
-        <div className="border-t border-slate-200 p-3">
+        <div className="border-t border-white/[0.06] p-3">
           <form action={logout}>
-            <button className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900">
-              <LogOut className="size-4 text-slate-400" />
+            <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-zinc-400 transition-colors hover:bg-white/[0.04] hover:text-zinc-100">
+              <LogOut className="size-4 text-zinc-500" />
               Sign out
             </button>
           </form>

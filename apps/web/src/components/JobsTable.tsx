@@ -25,7 +25,36 @@ export type JobRow = {
   createdAt: string;
 };
 
-export function JobsTable({ rows }: { rows: JobRow[] }) {
+/** Highlights whole-word matches of the search terms (mirrors lib/search.ts matching). */
+function Mark({ text, re }: { text: string; re: RegExp | null }) {
+  if (!re) return <>{text}</>;
+  const parts = text.split(re);
+  return (
+    <>
+      {parts.map((p, i) =>
+        i % 2 === 1 ? (
+          <mark key={i} className="rounded-sm bg-amber-100 px-0.5 text-inherit">
+            {p}
+          </mark>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  );
+}
+
+function highlightRegex(terms: string[]) {
+  if (!terms.length) return null;
+  const alts = terms.map((t) => {
+    const body = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\?[ \-]+/g, "[\\s\\-_/]*");
+    return t.replace(/[^a-z0-9]/gi, "").length <= 4 ? `${body}(?![a-z0-9])` : body;
+  });
+  return new RegExp(`(?<![a-z0-9])(${alts.join("|")})`, "gi");
+}
+
+export function JobsTable({ rows, highlight = [] }: { rows: JobRow[]; highlight?: string[] }) {
+  const re = highlightRegex(highlight);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [pending, start] = useTransition();
   const [busyRow, setBusyRow] = useState<string | null>(null);
@@ -75,7 +104,7 @@ export function JobsTable({ rows }: { rows: JobRow[] }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-left">
+            <tr className="border-b border-zinc-200 bg-zinc-50/70 text-left">
               <th className="w-10 py-2.5 pl-4">
                 <input
                   type="checkbox"
@@ -85,23 +114,23 @@ export function JobsTable({ rows }: { rows: JobRow[] }) {
                   onChange={() => setSelected(allOn ? new Set() : new Set(rows.map((r) => r.id)))}
                 />
               </th>
-              <th className="w-14 py-2.5 pr-2 text-xs font-medium text-slate-500">Fit</th>
-              <th className="py-2.5 pr-4 text-xs font-medium text-slate-500">Role</th>
-              <th className="hidden py-2.5 pr-4 text-xs font-medium text-slate-500 lg:table-cell">Source</th>
-              <th className="hidden py-2.5 pr-4 text-xs font-medium text-slate-500 md:table-cell">Posted</th>
-              <th className="hidden py-2.5 pr-4 text-xs font-medium text-slate-500 xl:table-cell">Deadline</th>
-              <th className="hidden py-2.5 pr-4 text-xs font-medium text-slate-500 sm:table-cell">Status</th>
+              <th className="w-14 py-2.5 pr-2 text-xs font-medium text-zinc-500">Fit</th>
+              <th className="py-2.5 pr-4 text-xs font-medium text-zinc-500">Role</th>
+              <th className="hidden py-2.5 pr-4 text-xs font-medium text-zinc-500 lg:table-cell">Source</th>
+              <th className="hidden py-2.5 pr-4 text-xs font-medium text-zinc-500 md:table-cell">Posted</th>
+              <th className="hidden py-2.5 pr-4 text-xs font-medium text-zinc-500 xl:table-cell">Deadline</th>
+              <th className="hidden py-2.5 pr-4 text-xs font-medium text-zinc-500 sm:table-cell">Status</th>
               <th className="w-px py-2.5 pr-4" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-zinc-100">
             {rows.map((j) => {
               const posted = j.postedAt ?? j.createdAt;
               const due = j.deadline ? new Date(j.deadline).getTime() : null;
               const dueSoon = due != null && due >= now && due - now < 3 * 86400000;
               const isSel = selected.has(j.id);
               return (
-                <tr key={j.id} className={`group align-top transition-colors ${isSel ? "bg-brand-50/40" : "hover:bg-slate-50/70"} ${busyRow === j.id && pending ? "opacity-50" : ""}`}>
+                <tr key={j.id} className={`group align-top transition-colors ${isSel ? "bg-brand-50/40" : "hover:bg-zinc-50/70"} ${busyRow === j.id && pending ? "opacity-50" : ""}`}>
                   <td className="py-3.5 pl-4">
                     <input type="checkbox" aria-label={`Select ${j.title}`} className="mt-1 size-4 rounded accent-brand-600" checked={isSel} onChange={() => toggle(j.id)} />
                   </td>
@@ -112,21 +141,21 @@ export function JobsTable({ rows }: { rows: JobRow[] }) {
                     <div className="flex min-w-0 gap-3">
                       <CompanyAvatar name={j.company} />
                       <div className="min-w-0">
-                        <Link href={`/jobs/${j.id}`} className="line-clamp-1 font-medium text-slate-900 hover:text-brand-700">
-                          {j.title}
+                        <Link href={`/jobs/${j.id}`} className="line-clamp-1 font-medium text-zinc-900 hover:text-brand-700">
+                          <Mark text={j.title} re={re} />
                         </Link>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-slate-500">
-                          <span className="font-medium text-slate-600">{j.company}</span>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-zinc-500">
+                          <span className="font-medium text-zinc-600"><Mark text={j.company} re={re} /></span>
                           {j.location && (
                             <>
-                              <span className="text-slate-300">·</span>
-                              <span className="line-clamp-1">{j.location}</span>
+                              <span className="text-zinc-300">·</span>
+                              <span className="line-clamp-1"><Mark text={j.location} re={re} /></span>
                             </>
                           )}
                           {isInternship(j.title) && <Chip tone="brand">Internship</Chip>}
                           {j.experience && <Chip>{j.experience.length > 22 ? j.experience.slice(0, 22) + "…" : j.experience}</Chip>}
                         </div>
-                        {j.matchSummary && <p className="mt-1 line-clamp-1 max-w-xl text-xs text-slate-500">{j.matchSummary}</p>}
+                        {j.matchSummary && <p className="mt-1 line-clamp-1 max-w-xl text-xs text-zinc-500">{j.matchSummary}</p>}
                         <div className="mt-1.5 lg:hidden">
                           <SourceTag source={j.source} sourceName={j.sourceName} sourceRef={j.sourceRef} compact />
                         </div>
@@ -136,10 +165,10 @@ export function JobsTable({ rows }: { rows: JobRow[] }) {
                   <td className="hidden py-3.5 pr-4 lg:table-cell">
                     <SourceTag source={j.source} sourceName={j.sourceName} sourceRef={j.sourceRef} compact />
                   </td>
-                  <td className="hidden py-3.5 pr-4 text-[13px] whitespace-nowrap text-slate-500 md:table-cell" title={new Date(posted).toLocaleString("en-IN")}>
+                  <td className="hidden py-3.5 pr-4 text-[13px] whitespace-nowrap text-zinc-500 md:table-cell" title={new Date(posted).toLocaleString("en-IN")}>
                     {timeAgo(posted)}
                   </td>
-                  <td className={`hidden py-3.5 pr-4 text-[13px] whitespace-nowrap xl:table-cell ${dueSoon ? "font-medium text-rose-600" : "text-slate-500"}`}>
+                  <td className={`hidden py-3.5 pr-4 text-[13px] whitespace-nowrap xl:table-cell ${dueSoon ? "font-medium text-rose-600" : "text-zinc-500"}`}>
                     {j.deadline ? fmtDate(j.deadline) : "—"}
                   </td>
                   <td className="hidden py-3.5 pr-4 sm:table-cell">

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Search, SlidersHorizontal, X } from "lucide-react";
+import { signalNavStart } from "./NavProgress";
 
 type Group = { name: string; count: number };
 
@@ -68,6 +69,7 @@ export function JobFilters({ groups, total }: { groups: Group[]; total: number }
       else next.delete(k);
     }
     next.delete("page");
+    signalNavStart();
     start(() => router.replace(`${pathname}?${next.toString()}`, { scroll: false }));
   };
 
@@ -103,7 +105,7 @@ export function JobFilters({ groups, total }: { groups: Group[]; total: number }
       <button
         type="button"
         onClick={() => push({ [k]: on ? null : v })}
-        className={`btn h-9 border ${on ? "border-brand-200 bg-brand-50 text-brand-700" : "border-slate-200 bg-white text-slate-600 shadow-xs hover:bg-slate-50"}`}
+        className={`btn h-9 border ${on ? "border-brand-200 bg-brand-50 text-brand-700" : "border-zinc-200 bg-white text-zinc-600 shadow-xs hover:bg-zinc-50"}`}
       >
         {children}
       </button>
@@ -114,15 +116,15 @@ export function JobFilters({ groups, total }: { groups: Group[]; total: number }
     <div className="space-y-3">
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search role, company, skill, group, location…"
+            placeholder="Search role, company, skill or location — e.g. react intern bangalore"
             className="input pl-9"
             aria-label="Search jobs"
           />
-          {pending && <Loader2 className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-slate-400" />}
+          {pending && <Loader2 className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-zinc-400" />}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {toggle("type", "intern", "Internships")}
@@ -130,7 +132,7 @@ export function JobFilters({ groups, total }: { groups: Group[]; total: number }
           {toggle("remote", "1", "Remote")}
           {select("posted", POSTED)}
           {select("min", SCORE)}
-          <button type="button" onClick={() => setMore((m) => !m)} className={`btn-secondary ${more ? "bg-slate-50" : ""}`}>
+          <button type="button" onClick={() => setMore((m) => !m)} className={`btn-secondary ${more ? "bg-zinc-50" : ""}`}>
             <SlidersHorizontal className="size-4" />
             More
           </button>
@@ -138,7 +140,7 @@ export function JobFilters({ groups, total }: { groups: Group[]; total: number }
       </div>
 
       {more && (
-        <div className="grid gap-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-2 rounded-xl border border-zinc-200 bg-zinc-50/60 p-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="label">Telegram group / site</label>
             <select value={val("group")} onChange={(e) => push({ group: e.target.value || null })} className="select w-full">
@@ -167,8 +169,8 @@ export function JobFilters({ groups, total }: { groups: Group[]; total: number }
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-sm text-slate-500">
-            <span className="font-semibold text-slate-900 tabular-nums">{total.toLocaleString("en-IN")}</span> {total === 1 ? "job" : "jobs"}
+          <span className="mr-1 text-sm text-zinc-500">
+            <span className="font-semibold text-zinc-900 tabular-nums">{total.toLocaleString("en-IN")}</span> {total === 1 ? "job" : "jobs"}
           </span>
           {active.map((k) => (
             <button
@@ -193,13 +195,13 @@ export function JobFilters({ groups, total }: { groups: Group[]; total: number }
                 setLoc("");
                 push(Object.fromEntries(active.map((k) => [k, null])));
               }}
-              className="text-xs font-medium text-slate-500 hover:text-slate-900"
+              className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
             >
               Clear all
             </button>
           )}
         </div>
-        <div className="flex items-center gap-2 text-sm text-slate-500">
+        <div className="flex items-center gap-2 text-sm text-zinc-500">
           Sort
           {select("sort", SORT)}
         </div>

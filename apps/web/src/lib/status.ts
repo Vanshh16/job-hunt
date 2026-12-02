@@ -25,6 +25,6 @@ export const STATUS_STYLE: Record<JobStatus, [string, string]> = {
   INTERVIEW: ["bg-violet-50 text-violet-700 ring-violet-600/15", "bg-violet-500"],
   OFFER: ["bg-emerald-50 text-emerald-700 ring-emerald-600/15", "bg-emerald-500"],
   REJECTED: ["bg-rose-50 text-rose-700 ring-rose-600/15", "bg-rose-500"],
-  GHOSTED: ["bg-slate-100 text-slate-600 ring-slate-500/15", "bg-slate-400"],
-  DISMISSED: ["bg-slate-50 text-slate-500 ring-slate-500/10", "bg-slate-300"],
+  GHOSTED: ["bg-zinc-100 text-zinc-600 ring-zinc-500/15", "bg-zinc-400"],
+  DISMISSED: ["bg-zinc-50 text-zinc-500 ring-zinc-500/10", "bg-zinc-300"],
 };

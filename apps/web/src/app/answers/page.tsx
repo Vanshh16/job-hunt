@@ -30,7 +30,7 @@ export default async function AnswersPage() {
           <div className="eyebrow mb-2">Worth writing</div>
           <div className="flex flex-wrap gap-1.5">
             {missing.map((m) => (
-              <span key={m} className="rounded-md bg-white px-2 py-1 text-xs text-slate-600 ring-1 ring-slate-200">{m}</span>
+              <span key={m} className="rounded-md bg-white px-2 py-1 text-xs text-zinc-600 ring-1 ring-zinc-200">{m}</span>
             ))}
           </div>
         </div>

@@ -59,21 +59,21 @@ export function TelegramGroups({ chats, lastUpload }: { chats: ChatRow[]; lastUp
             key={f}
             type="button"
             onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1 text-sm ${filter === f ? "bg-brand-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`}
+            className={`rounded-full px-3 py-1 text-sm ${filter === f ? "bg-brand-600 text-white" : "bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50"}`}
           >
             {f === "all" ? `All ${chats.length}` : f === "selected" ? `Selected ${selected.size}` : "Looks job-related"}
           </button>
         ))}
       </div>
 
-      <ul className="max-h-[28rem] divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+      <ul className="max-h-[28rem] divide-y divide-zinc-100 overflow-y-auto rounded-lg border border-zinc-200 bg-white">
         {rows.map((c) => (
           <li key={c.id}>
-            <label className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-slate-50">
+            <label className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-zinc-50">
               <input type="checkbox" className="size-4 accent-brand-600" checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">{c.title}</div>
-                <div className="truncate text-xs text-slate-500">
+                <div className="truncate text-xs text-zinc-500">
                   {c.kind}
                   {c.username ? ` · @${c.username}` : ""}
                   {c.messages ? ` · ${c.messages} posts read · ${c.jobs} jobs found` : ""}
@@ -83,7 +83,7 @@ export function TelegramGroups({ chats, lastUpload }: { chats: ChatRow[]; lastUp
             </label>
           </li>
         ))}
-        {!rows.length && <li className="p-4 text-center text-sm text-slate-500">No matches.</li>}
+        {!rows.length && <li className="p-4 text-center text-sm text-zinc-500">No matches.</li>}
       </ul>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -102,7 +102,7 @@ export function TelegramGroups({ chats, lastUpload }: { chats: ChatRow[]; lastUp
         {dirty && !pending && <span className="text-sm text-amber-700">Unsaved changes</span>}
         {msg && !dirty && <span className="text-sm text-emerald-600">{msg}</span>}
       </div>
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-zinc-400">
         Newly ticked groups start with their last 30 posts. The list refreshes on every sync{lastUpload ? ` (last: ${lastUpload})` : ""}; join a group in Telegram and it shows up here after the next sync.
       </p>
     </div>

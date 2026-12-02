@@ -23,7 +23,7 @@ export function StatusSelect({ id, status, size = "md" }: { id: string; status: 
           </option>
         ))}
       </select>
-      {pending && <Loader2 className="absolute -right-6 size-4 animate-spin text-slate-400" />}
+      {pending && <Loader2 className="absolute -right-6 size-4 animate-spin text-zinc-400" />}
     </div>
   );
 }

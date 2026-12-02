@@ -22,17 +22,17 @@ export function AiWriter({ jobId, initialCover }: { jobId: string; initialCover:
 
   return (
     <section className="card">
-      <header className="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5">
+      <header className="flex items-center gap-2 border-b border-zinc-100 px-5 py-3.5">
         <Sparkles className="size-4 text-brand-600" />
         <h2 className="h2">AI writer</h2>
       </header>
       <div className="space-y-3 p-5">
-        <div className="inline-flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
+        <div className="inline-flex flex-wrap gap-1 rounded-lg bg-zinc-100 p-1">
           {KINDS.map((x) => (
             <button
               key={x.k}
               onClick={() => setKind(x.k)}
-              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${kind === x.k ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${kind === x.k ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-600 hover:text-zinc-900"}`}
             >
               {x.label}
             </button>
@@ -89,7 +89,7 @@ export function JobEditor(props: { id: string; notes: string | null; followUpAt:
   const [pending, start] = useTransition();
   return (
     <section className="card">
-      <header className="border-b border-slate-100 px-5 py-3.5">
+      <header className="border-b border-zinc-100 px-5 py-3.5">
         <h2 className="h2">Notes & reminders</h2>
       </header>
       <div className="space-y-4 p-5">

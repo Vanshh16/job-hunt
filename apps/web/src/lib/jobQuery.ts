@@ -41,22 +41,7 @@ export function viewKey(v?: string): ViewKey {
 export function filterWhere(p: JobParams): Prisma.JobWhereInput {
   const and: Prisma.JobWhereInput[] = [];
 
-  // Search: every word must appear somewhere (title, company, description, location, group, original post…)
-  for (const term of (p.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 8)) {
-    and.push({
-      OR: [
-        { title: ci(term) },
-        { company: ci(term) },
-        { description: ci(term) },
-        { location: ci(term) },
-        { experience: ci(term) },
-        { eligibility: ci(term) },
-        { sourceName: ci(term) },
-        { rawText: ci(term) },
-        { notes: ci(term) },
-      ],
-    });
-  }
+  // Text search (`q`) is handled separately by lib/search.ts (word matching + relevance ranking).
 
   if (p.type === "intern") and.push({ OR: INTERN_WORDS.map((w) => ({ title: ci(w) })) });
   if (p.type === "fulltime") and.push(...INTERN_WORDS.map((w) => ({ NOT: { title: ci(w) } })));

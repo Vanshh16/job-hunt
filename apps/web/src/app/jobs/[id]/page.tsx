@@ -22,10 +22,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 function Detail({ icon: Icon, label, children }: { icon: typeof MapPin; label: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-3 py-2.5">
-      <Icon className="mt-0.5 size-4 shrink-0 text-slate-400" />
+      <Icon className="mt-0.5 size-4 shrink-0 text-zinc-400" />
       <div className="min-w-0">
-        <dt className="text-xs text-slate-500">{label}</dt>
-        <dd className="text-sm break-words text-slate-900">{children}</dd>
+        <dt className="text-xs text-zinc-500">{label}</dt>
+        <dd className="text-sm break-words text-zinc-900">{children}</dd>
       </div>
     </div>
   );
@@ -47,7 +47,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
 
   return (
     <div className="space-y-6">
-      <Link href="/jobs" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900">
+      <Link href="/jobs" className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-500 hover:text-zinc-900">
         <ArrowLeft className="size-4" /> All jobs
       </Link>
 
@@ -61,17 +61,17 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                 <StatusBadge status={job.status} />
                 {isInternship(job.title) && <Chip tone="brand">Internship</Chip>}
               </div>
-              <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{job.title}</h1>
-              <div className="mt-0.5 text-[15px] text-slate-600">{job.company}</div>
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-slate-500">
+              <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl">{job.title}</h1>
+              <div className="mt-0.5 text-[15px] text-zinc-600">{job.company}</div>
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-zinc-500">
                 <SourceTag source={job.source} sourceName={job.sourceName} sourceRef={job.sourceRef} />
-                <span className="text-slate-300">•</span>
+                <span className="text-zinc-300">•</span>
                 <span title={(job.postedAt ?? job.createdAt).toLocaleString("en-IN")}>
                   {job.postedAt ? `Posted ${timeAgo(job.postedAt)}` : `Found ${timeAgo(job.createdAt)}`}
                 </span>
                 {job.appliedAt && (
                   <>
-                    <span className="text-slate-300">•</span>
+                    <span className="text-zinc-300">•</span>
                     <span>Applied {fmtDate(job.appliedAt)}</span>
                   </>
                 )}
@@ -99,12 +99,12 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           <Card title={<span className="flex items-center gap-2">Fit analysis <ScoreBadge score={job.matchScore} /></span>} actions={<RescoreButton id={job.id} />}>
             {a ? (
               <div className="space-y-4">
-                <p className="text-sm leading-relaxed text-slate-700">{a.summary}</p>
+                <p className="text-sm leading-relaxed text-zinc-700">{a.summary}</p>
                 <div className="flex gap-3 rounded-lg border border-brand-100 bg-brand-50/60 p-3.5">
                   <FileText className="mt-0.5 size-4 shrink-0 text-brand-600" />
                   <div className="text-sm">
                     <div className="font-medium text-brand-800">Use resume: {rname(a.bestResumeId)}</div>
-                    {a.resumeAdvice && <div className="mt-0.5 text-slate-700">{a.resumeAdvice}</div>}
+                    {a.resumeAdvice && <div className="mt-0.5 text-zinc-700">{a.resumeAdvice}</div>}
                   </div>
                 </div>
                 {a.resumeFit?.length > 1 && (
@@ -113,7 +113,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                       <div key={r.resumeId} className="flex items-start gap-2.5 text-sm">
                         <ScoreBadge score={r.score} />
                         <div>
-                          <span className="font-medium text-slate-900">{rname(r.resumeId)}</span> <span className="text-slate-500">— {r.reason}</span>
+                          <span className="font-medium text-zinc-900">{rname(r.resumeId)}</span> <span className="text-zinc-500">— {r.reason}</span>
                         </div>
                       </div>
                     ))}
@@ -144,16 +144,16 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           <Card title="Job description">
             <div className="prose-pre">{job.description || "No description captured."}</div>
             {job.rawText && (
-              <details className="group mt-5 rounded-lg border border-slate-200">
-                <summary className="flex cursor-pointer items-center justify-between px-4 py-2.5 text-sm font-medium text-slate-700 select-none">
+              <details className="group mt-5 rounded-lg border border-zinc-200">
+                <summary className="flex cursor-pointer items-center justify-between px-4 py-2.5 text-sm font-medium text-zinc-700 select-none">
                   <span className="flex items-center gap-2">
-                    <Send className="size-3.5 text-slate-400" />
+                    <Send className="size-3.5 text-zinc-400" />
                     Original post{job.sourceName ? ` in ${job.sourceName}` : ""}
                   </span>
-                  <span className="text-xs text-slate-400 group-open:hidden">Show</span>
-                  <span className="hidden text-xs text-slate-400 group-open:inline">Hide</span>
+                  <span className="text-xs text-zinc-400 group-open:hidden">Show</span>
+                  <span className="hidden text-xs text-zinc-400 group-open:inline">Hide</span>
                 </summary>
-                <div className="prose-pre max-h-96 overflow-auto border-t border-slate-200 bg-slate-50 px-4 py-3 text-[13px]!">{job.rawText}</div>
+                <div className="prose-pre max-h-96 overflow-auto border-t border-zinc-200 bg-zinc-50 px-4 py-3 text-[13px]!">{job.rawText}</div>
               </details>
             )}
           </Card>
@@ -163,7 +163,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
 
         <div className="space-y-6">
           <Card title="Details" bodyClassName="px-5 py-1.5">
-            <dl className="divide-y divide-slate-100">
+            <dl className="divide-y divide-zinc-100">
               <Detail icon={MapPin} label="Location">{job.location || "—"}</Detail>
               <Detail icon={Briefcase} label="Experience">{job.experience || "—"}</Detail>
               {job.salary && <Detail icon={Wallet} label="Salary / stipend">{job.salary}</Detail>}
@@ -190,12 +190,12 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           <JobEditor id={job.id} notes={job.notes} followUpAt={iso(job.followUpAt)} deadline={iso(job.deadline)} url={job.url} />
 
           <Card title="Activity" bodyClassName="px-5 py-4">
-            <ol className="relative space-y-4 border-l border-slate-200 pl-4">
+            <ol className="relative space-y-4 border-l border-zinc-200 pl-4">
               {job.activities.map((x) => (
                 <li key={x.id} className="relative">
-                  <span className="absolute top-1.5 -left-[21px] size-2 rounded-full bg-slate-300 ring-4 ring-white" />
-                  <div className="text-sm text-slate-700">{x.message.replace(/Status → (\w+)/, (_, s: string) => `Moved to ${STATUS_LABEL[s as keyof typeof STATUS_LABEL] ?? s}`)}</div>
-                  <div className="text-xs text-slate-400">{timeAgo(x.createdAt)}</div>
+                  <span className="absolute top-1.5 -left-[21px] size-2 rounded-full bg-zinc-300 ring-4 ring-white" />
+                  <div className="text-sm text-zinc-700">{x.message.replace(/Status → (\w+)/, (_, s: string) => `Moved to ${STATUS_LABEL[s as keyof typeof STATUS_LABEL] ?? s}`)}</div>
+                  <div className="text-xs text-zinc-400">{timeAgo(x.createdAt)}</div>
                 </li>
               ))}
             </ol>

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Briefcase, ChevronLeft, ChevronRight, Plus, SearchX } from "lucide-react";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { highlightTerms, searchJobs } from "@/lib/search";
 import { PAGE_SIZE, VIEWS, activeFilterCount, filterWhere, orderBy, statusWhere, viewKey, type JobParams, type ViewKey } from "@/lib/jobQuery";
 import { Empty, PageHeader } from "@/components/ui";
 import { JobFilters } from "@/components/JobFilters";
@@ -14,20 +16,33 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const view = viewKey(sp.view);
   const page = Math.max(1, Number(sp.page) || 1);
-  const filters = filterWhere(sp);
-  const where = { AND: [filters, statusWhere(view)] };
+  const q = sp.q?.trim() ?? "";
+  const relevance = q ? await searchJobs(q) : null;
+  const filters: Prisma.JobWhereInput = { AND: [filterWhere(sp), relevance ? { id: { in: [...relevance.keys()] } } : {}] };
+  const where: Prisma.JobWhereInput = { AND: [filters, statusWhere(view)] };
+  const select = {
+    id: true, title: true, company: true, location: true, experience: true, url: true, source: true, sourceName: true,
+    sourceRef: true, matchScore: true, matchSummary: true, status: true, deadline: true, postedAt: true, createdAt: true,
+  } as const;
+
+  // With a search and the default sort, rank by relevance (then fit score, then newest).
+  const rankByRelevance = relevance && !sp.sort;
+  const pageJobs = async () => {
+    if (!rankByRelevance) return prisma.job.findMany({ where, orderBy: orderBy(sp.sort), skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, select });
+    const all = await prisma.job.findMany({ where, select: { id: true, matchScore: true, createdAt: true } });
+    all.sort(
+      (a, b) =>
+        (relevance.get(b.id) ?? 0) - (relevance.get(a.id) ?? 0) ||
+        (b.matchScore ?? -1) - (a.matchScore ?? -1) ||
+        b.createdAt.getTime() - a.createdAt.getTime(),
+    );
+    const ids = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((j) => j.id);
+    const rows = await prisma.job.findMany({ where: { id: { in: ids } }, select });
+    return ids.map((id) => rows.find((r) => r.id === id)!).filter(Boolean);
+  };
 
   const [jobs, total, statusCounts, groups] = await Promise.all([
-    prisma.job.findMany({
-      where,
-      orderBy: orderBy(sp.sort),
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true, title: true, company: true, location: true, experience: true, url: true, source: true, sourceName: true,
-        sourceRef: true, matchScore: true, matchSummary: true, status: true, deadline: true, postedAt: true, createdAt: true,
-      },
-    }),
+    pageJobs(),
     prisma.job.count({ where }),
     prisma.job.groupBy({ by: ["status"], where: filters, _count: true }),
     prisma.job.groupBy({ by: ["sourceName"], where: { sourceName: { not: null } }, _count: true, orderBy: { _count: { sourceName: "desc" } } }),
@@ -64,7 +79,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 
       {/* View tabs */}
       <div className="-mx-4 mb-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <nav className="flex min-w-max gap-1 border-b border-slate-200">
+        <nav className="flex min-w-max gap-1 border-b border-zinc-200">
           {(Object.keys(VIEWS) as ViewKey[]).map((v) => {
             const on = v === view;
             return (
@@ -72,11 +87,11 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
                 key={v}
                 href={href({ view: v === "all" ? undefined : v, page: undefined })}
                 className={`-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
-                  on ? "border-brand-600 text-brand-700" : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800"
+                  on ? "border-brand-600 text-brand-700" : "border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-800"
                 }`}
               >
                 {VIEWS[v].label}
-                <span className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${on ? "bg-brand-100 text-brand-700" : "bg-slate-100 text-slate-500"}`}>{countFor(v)}</span>
+                <span className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${on ? "bg-brand-100 text-brand-700" : "bg-zinc-100 text-zinc-500"}`}>{countFor(v)}</span>
               </Link>
             );
           })}
@@ -89,12 +104,12 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 
       {rows.length ? (
         <>
-          <JobsTable rows={rows} />
+          <JobsTable rows={rows} highlight={q ? highlightTerms(q) : []} />
           {pages > 1 && (
-            <div className="mt-4 flex items-center justify-between text-sm text-slate-500">
+            <div className="mt-4 flex items-center justify-between text-sm text-zinc-500">
               <span>
-                Showing <span className="font-medium text-slate-900">{(page - 1) * PAGE_SIZE + 1}</span>–
-                <span className="font-medium text-slate-900">{Math.min(page * PAGE_SIZE, total)}</span> of {total}
+                Showing <span className="font-medium text-zinc-900">{(page - 1) * PAGE_SIZE + 1}</span>–
+                <span className="font-medium text-zinc-900">{Math.min(page * PAGE_SIZE, total)}</span> of {total}
               </span>
               <div className="flex gap-1.5">
                 {page > 1 ? (

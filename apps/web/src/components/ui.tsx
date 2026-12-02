@@ -44,10 +44,10 @@ export function Card({
   return (
     <section className={`card ${className}`}>
       {(title || actions) && (
-        <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+        <header className="flex items-start justify-between gap-3 border-b border-zinc-100 px-5 py-3.5">
           <div className="min-w-0">
             {title && <h2 className="h2">{title}</h2>}
-            {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
+            {description && <p className="mt-0.5 text-xs text-zinc-500">{description}</p>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </header>
@@ -72,14 +72,14 @@ export function scoreTone(score: number) {
     ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20"
     : score >= 55
       ? "bg-amber-50 text-amber-700 ring-amber-600/20"
-      : "bg-slate-100 text-slate-600 ring-slate-500/15";
+      : "bg-zinc-100 text-zinc-600 ring-zinc-500/15";
 }
 
 export function ScoreBadge({ score, size = "md" }: { score: number | null | undefined; size?: "md" | "lg" }) {
   const dims = size === "lg" ? "h-10 min-w-10 text-base rounded-lg" : "h-6 min-w-8 text-xs rounded-md";
   if (score == null) {
     return (
-      <span className={`inline-flex items-center justify-center bg-slate-50 font-semibold text-slate-400 ring-1 ring-slate-200 ring-inset ${dims}`} title="Not scored yet">
+      <span className={`inline-flex items-center justify-center bg-zinc-50 font-semibold text-zinc-400 ring-1 ring-zinc-200 ring-inset ${dims}`} title="Not scored yet">
         –
       </span>
     );
@@ -129,11 +129,11 @@ export function SourceTag({ source, sourceName, sourceRef, compact = false }: { 
   const href = sourceRef && /^https?:\/\//.test(sourceRef) ? sourceRef : null;
   const inner = (
     <>
-      <s.icon className="size-3 shrink-0 text-slate-400" />
+      <s.icon className="size-3 shrink-0 text-zinc-400" />
       <span className={`truncate ${compact ? "max-w-40" : ""}`}>{label}</span>
     </>
   );
-  const cls = "inline-flex min-w-0 items-center gap-1.5 text-xs text-slate-600";
+  const cls = "inline-flex min-w-0 items-center gap-1.5 text-xs text-zinc-600";
   return href ? (
     <a href={href} target="_blank" rel="noreferrer" className={`${cls} hover:text-brand-700 hover:underline`} title={source === "telegram" ? `Open the original post in ${label}` : label}>
       {inner}
@@ -149,11 +149,11 @@ export function Stat({ label, value, hint, icon: Icon }: { label: string; value:
   return (
     <div className="card-pad">
       <div className="flex items-center justify-between">
-        <span className="text-[13px] font-medium text-slate-500">{label}</span>
-        {Icon && <Icon className="size-4 text-slate-400" />}
+        <span className="text-[13px] font-medium text-zinc-500">{label}</span>
+        {Icon && <Icon className="size-4 text-zinc-400" />}
       </div>
-      <div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</div>
-      {hint && <div className="mt-1 text-xs text-slate-500">{hint}</div>}
+      <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">{value}</div>
+      {hint && <div className="mt-1 text-xs text-zinc-500">{hint}</div>}
     </div>
   );
 }
@@ -162,12 +162,12 @@ export function Empty({ icon: Icon, title, children, action }: { icon?: LucideIc
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
       {Icon && (
-        <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-slate-100">
-          <Icon className="size-5 text-slate-400" />
+        <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-zinc-100">
+          <Icon className="size-5 text-zinc-400" />
         </span>
       )}
-      <div className="text-sm font-medium text-slate-900">{title}</div>
-      {children && <div className="mt-1 max-w-sm text-sm text-slate-500">{children}</div>}
+      <div className="text-sm font-medium text-zinc-900">{title}</div>
+      {children && <div className="mt-1 max-w-sm text-sm text-zinc-500">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -175,7 +175,7 @@ export function Empty({ icon: Icon, title, children, action }: { icon?: LucideIc
 
 export function Chip({ children, tone = "slate" }: { children: React.ReactNode; tone?: "slate" | "brand" | "rose" | "emerald" | "amber" }) {
   const tones = {
-    slate: "bg-slate-100 text-slate-600",
+    slate: "bg-zinc-100 text-zinc-600",
     brand: "bg-brand-50 text-brand-700",
     rose: "bg-rose-50 text-rose-700",
     emerald: "bg-emerald-50 text-emerald-700",

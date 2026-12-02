@@ -288,3 +288,13 @@ export async function bulkSetStatus(ids: string[], status: JobStatus) {
   revalidatePath("/", "layout");
   return { updated: Math.min(ids.length, 200) };
 }
+
+// ---------- Telegram sync ----------
+
+export async function syncTelegramNow() {
+  await assertSession();
+  const { runTelegramSync } = await import("@/lib/telegramSync");
+  const r = await runTelegramSync(50_000);
+  revalidatePath("/", "layout");
+  return r;
+}

@@ -85,20 +85,20 @@ export default async function Overview() {
           }
         >
           {recent.length ? (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-zinc-100">
               {recent.map((j) => (
-                <li key={j.id} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50/70">
+                <li key={j.id} className="flex items-center gap-3 px-5 py-3 hover:bg-zinc-50/70">
                   <CompanyAvatar name={j.company} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <Link href={`/jobs/${j.id}`} className="line-clamp-1 text-sm font-medium text-slate-900 hover:text-brand-700">
+                    <Link href={`/jobs/${j.id}`} className="line-clamp-1 text-sm font-medium text-zinc-900 hover:text-brand-700">
                       {j.title}
                     </Link>
-                    <div className="flex min-w-0 items-center gap-2 text-xs text-slate-500">
+                    <div className="flex min-w-0 items-center gap-2 text-xs text-zinc-500">
                       <span className="truncate">{j.company}{j.location ? ` · ${j.location}` : ""}</span>
                       <span className="hidden sm:inline-flex"><SourceTag source={j.source} sourceName={j.sourceName} sourceRef={j.sourceRef} compact /></span>
                     </div>
                   </div>
-                  <span className="hidden text-xs whitespace-nowrap text-slate-400 sm:block">{timeAgo(j.postedAt ?? j.createdAt)}</span>
+                  <span className="hidden text-xs whitespace-nowrap text-zinc-400 sm:block">{timeAgo(j.postedAt ?? j.createdAt)}</span>
                   <span className="hidden md:block"><StatusBadge status={j.status} /></span>
                   <ScoreBadge score={j.matchScore} />
                 </li>
@@ -113,17 +113,17 @@ export default async function Overview() {
           <Card title="Pipeline" description="Where your applications stand">
             {applied ? (
               <>
-                <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-100">
+                <div className="flex h-2.5 overflow-hidden rounded-full bg-zinc-100">
                   {FUNNEL.map((s) => (count(s) ? <div key={s} className={STATUS_STYLE[s][1]} style={{ width: `${(count(s) / applied) * 100}%` }} title={`${STATUS_LABEL[s]}: ${count(s)}`} /> : null))}
                 </div>
                 <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
                   {FUNNEL.map((s) => (
                     <div key={s} className="flex items-center justify-between text-sm">
-                      <dt className="flex items-center gap-2 text-slate-600">
+                      <dt className="flex items-center gap-2 text-zinc-600">
                         <span className={`size-2 rounded-full ${STATUS_STYLE[s][1]}`} />
                         {STATUS_LABEL[s]}
                       </dt>
-                      <dd className="font-medium text-slate-900 tabular-nums">{count(s)}</dd>
+                      <dd className="font-medium text-zinc-900 tabular-nums">{count(s)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -133,13 +133,13 @@ export default async function Overview() {
             )}
           </Card>
 
-          <Card title="Deadlines" actions={<CalendarClock className="size-4 text-slate-400" />} bodyClassName="">
+          <Card title="Deadlines" actions={<CalendarClock className="size-4 text-zinc-400" />} bodyClassName="">
             {deadlines.length ? (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-zinc-100">
                 {deadlines.map((j) => (
                   <li key={j.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
-                    <Link href={`/jobs/${j.id}`} className="min-w-0 truncate text-sm text-slate-700 hover:text-brand-700">
-                      {j.title} <span className="text-slate-400">· {j.company}</span>
+                    <Link href={`/jobs/${j.id}`} className="min-w-0 truncate text-sm text-zinc-700 hover:text-brand-700">
+                      {j.title} <span className="text-zinc-400">· {j.company}</span>
                     </Link>
                     <span className="shrink-0 text-xs font-medium text-rose-600">{fmtDate(j.deadline)}</span>
                   </li>
@@ -150,13 +150,13 @@ export default async function Overview() {
             )}
           </Card>
 
-          <Card title="Follow-ups due" actions={<BellRing className="size-4 text-slate-400" />} bodyClassName="">
+          <Card title="Follow-ups due" actions={<BellRing className="size-4 text-zinc-400" />} bodyClassName="">
             {followUps.length ? (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-zinc-100">
                 {followUps.map((j) => (
                   <li key={j.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
-                    <Link href={`/jobs/${j.id}`} className="min-w-0 truncate text-sm text-slate-700 hover:text-brand-700">
-                      {j.title} <span className="text-slate-400">· {j.company}</span>
+                    <Link href={`/jobs/${j.id}`} className="min-w-0 truncate text-sm text-zinc-700 hover:text-brand-700">
+                      {j.title} <span className="text-zinc-400">· {j.company}</span>
                     </Link>
                     <StatusBadge status={j.status} />
                   </li>
@@ -172,10 +172,10 @@ export default async function Overview() {
               {groups.map((g) => (
                 <Link key={g.sourceName} href={`/jobs?group=${encodeURIComponent(g.sourceName!)}`} className="block group">
                   <div className="mb-1 flex justify-between text-sm">
-                    <span className="truncate text-slate-700 group-hover:text-brand-700">{g.sourceName}</span>
-                    <span className="text-slate-500 tabular-nums">{g._count}</span>
+                    <span className="truncate text-zinc-700 group-hover:text-brand-700">{g.sourceName}</span>
+                    <span className="text-zinc-500 tabular-nums">{g._count}</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-slate-100">
+                  <div className="h-1.5 rounded-full bg-zinc-100">
                     <div className="h-1.5 rounded-full bg-brand-500" style={{ width: `${(g._count / maxGroup) * 100}%` }} />
                   </div>
                 </Link>
