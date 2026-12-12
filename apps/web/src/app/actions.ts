@@ -25,7 +25,8 @@ export async function login(_: unknown, form: FormData) {
   const jar = await cookies();
   jar.set(SESSION_COOKIE, await createSessionToken(), sessionCookieOptions);
   const next = String(form.get("next") || "/");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  // Only same-site paths: "//host" and "/\host" are treated by browsers as other sites.
+  redirect(/^\/(?![/\\])/.test(next) ? next : "/");
 }
 
 export async function logout() {
