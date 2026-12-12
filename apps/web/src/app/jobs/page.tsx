@@ -21,7 +21,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const filters: Prisma.JobWhereInput = { AND: [filterWhere(sp), relevance ? { id: { in: [...relevance.keys()] } } : {}] };
   const where: Prisma.JobWhereInput = { AND: [filters, statusWhere(view)] };
   const select = {
-    id: true, title: true, company: true, location: true, experience: true, url: true, source: true, sourceName: true,
+    id: true, title: true, company: true, location: true, experience: true, salary: true, url: true, source: true, sourceName: true,
     sourceRef: true, matchScore: true, matchSummary: true, status: true, deadline: true, postedAt: true, createdAt: true,
   } as const;
 

@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import type { JobStatus } from "@prisma/client";
 import { Bookmark, Check, CircleSlash, ExternalLink, Loader2, RotateCcw, X } from "lucide-react";
 import { bulkSetStatus } from "@/app/actions";
-import { Chip, CompanyAvatar, ScoreBadge, SourceTag, StatusBadge, fmtDate, isInternship, timeAgo } from "./ui";
+import { Chip, CompanyAvatar, PayTag, ScoreBadge, SourceTag, StatusBadge, fmtDate, isInternship, timeAgo } from "./ui";
 
 export type JobRow = {
   id: string;
@@ -13,6 +13,7 @@ export type JobRow = {
   company: string;
   location: string | null;
   experience: string | null;
+  salary: string | null;
   url: string | null;
   source: string;
   sourceName: string | null;
@@ -115,7 +116,8 @@ export function JobsTable({ rows, highlight = [] }: { rows: JobRow[]; highlight?
                 />
               </th>
               <th className="w-14 py-2.5 pr-2 text-xs font-medium text-zinc-500">Fit</th>
-              <th className="py-2.5 pr-4 text-xs font-medium text-zinc-500">Role</th>
+              <th className="min-w-72 py-2.5 pr-4 text-xs font-medium text-zinc-500">Role</th>
+              <th className="hidden w-40 py-2.5 pr-4 text-xs font-medium text-zinc-500 md:table-cell">Pay</th>
               <th className="hidden py-2.5 pr-4 text-xs font-medium text-zinc-500 lg:table-cell">Source</th>
               <th className="hidden py-2.5 pr-4 text-xs font-medium text-zinc-500 md:table-cell">Posted</th>
               <th className="hidden py-2.5 pr-4 text-xs font-medium text-zinc-500 xl:table-cell">Deadline</th>
@@ -153,7 +155,12 @@ export function JobsTable({ rows, highlight = [] }: { rows: JobRow[]; highlight?
                             </>
                           )}
                           {isInternship(j.title) && <Chip tone="brand">Internship</Chip>}
-                          {j.experience && <Chip>{j.experience.length > 22 ? j.experience.slice(0, 22) + "…" : j.experience}</Chip>}
+                          {j.experience && !(isInternship(j.title) && /^\s*(intern(ship)?s?|internship role)\s*$/i.test(j.experience)) && <Chip>{j.experience.length > 22 ? j.experience.slice(0, 22) + "…" : j.experience}</Chip>}
+                          {j.salary && (
+                            <span className="md:hidden">
+                              <PayTag salary={j.salary} />
+                            </span>
+                          )}
                         </div>
                         {j.matchSummary && <p className="mt-1 line-clamp-1 max-w-xl text-xs text-zinc-500">{j.matchSummary}</p>}
                         <div className="mt-1.5 lg:hidden">
@@ -161,6 +168,9 @@ export function JobsTable({ rows, highlight = [] }: { rows: JobRow[]; highlight?
                         </div>
                       </div>
                     </div>
+                  </td>
+                  <td className="hidden py-3.5 pr-4 md:table-cell">
+                    {j.salary ? <PayTag salary={j.salary} max={22} /> : <span className="text-[13px] text-zinc-400">—</span>}
                   </td>
                   <td className="hidden py-3.5 pr-4 lg:table-cell">
                     <SourceTag source={j.source} sourceName={j.sourceName} sourceRef={j.sourceRef} compact />

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { BellRing } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { PIPELINE, STATUS_LABEL, STATUS_STYLE } from "@/lib/status";
-import { CompanyAvatar, PageHeader, ScoreBadge, fmtDate } from "@/components/ui";
+import { CompanyAvatar, PageHeader, PayTag, ScoreBadge, fmtDate } from "@/components/ui";
 import { StatusSelect } from "@/components/JobActions";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +39,7 @@ export default async function TrackerPage() {
                             {j.title}
                           </Link>
                           <div className="mt-0.5 truncate text-xs text-zinc-500">{j.company}</div>
+                          {j.salary && <div className="mt-1.5"><PayTag salary={j.salary} max={30} /></div>}
                         </div>
                         <ScoreBadge score={j.matchScore} />
                       </div>

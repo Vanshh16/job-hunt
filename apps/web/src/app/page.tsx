@@ -3,7 +3,7 @@ import { ArrowRight, BellRing, Briefcase, CalendarClock, CheckCircle2, Inbox, Me
 import { prisma } from "@/lib/db";
 import { getProfile } from "@/lib/profile";
 import { STATUS_LABEL, STATUS_STYLE } from "@/lib/status";
-import { Card, CompanyAvatar, Empty, PageHeader, ScoreBadge, SourceTag, Stat, StatusBadge, fmtDate, timeAgo } from "@/components/ui";
+import { Card, CompanyAvatar, Empty, PageHeader, PayTag, ScoreBadge, SourceTag, Stat, StatusBadge, fmtDate, timeAgo } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export default async function Overview() {
       where: { status: { not: "DISMISSED" } },
       orderBy: { createdAt: "desc" },
       take: 8,
-      select: { id: true, title: true, company: true, location: true, matchScore: true, status: true, source: true, sourceName: true, sourceRef: true, createdAt: true, postedAt: true },
+      select: { id: true, title: true, company: true, location: true, salary: true, matchScore: true, status: true, source: true, sourceName: true, sourceRef: true, createdAt: true, postedAt: true },
     }),
     prisma.job.findMany({ where: { followUpAt: { lte: now }, status: { in: ["APPLIED", "OA", "INTERVIEW"] } }, orderBy: { followUpAt: "asc" }, take: 5 }),
     prisma.job.findMany({ where: { deadline: { gte: dayAgo }, status: { in: ["NEW", "SAVED"] } }, orderBy: { deadline: "asc" }, take: 5 }),
@@ -95,6 +95,7 @@ export default async function Overview() {
                     </Link>
                     <div className="flex min-w-0 items-center gap-2 text-xs text-zinc-500">
                       <span className="truncate">{j.company}{j.location ? ` · ${j.location}` : ""}</span>
+                      {j.salary && <span className="hidden shrink-0 sm:inline-flex"><PayTag salary={j.salary} max={22} /></span>}
                       <span className="hidden sm:inline-flex"><SourceTag source={j.source} sourceName={j.sourceName} sourceRef={j.sourceRef} compact /></span>
                     </div>
                   </div>

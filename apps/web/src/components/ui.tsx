@@ -184,6 +184,20 @@ export function Chip({ children, tone = "slate" }: { children: React.ReactNode; 
   return <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap ${tones[tone]}`}>{children}</span>;
 }
 
+/** Compensation as a compact green tag; long values are shortened, with the full text on hover. */
+export function PayTag({ salary, max = 28 }: { salary: string; max?: number }) {
+  const text = salary.replace(/^(stipend|salary|ctc|pay)\s*[:\-]\s*/i, "").trim();
+  const short = text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text;
+  return (
+    <span
+      className="inline-flex max-w-full items-center rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-emerald-800 ring-1 ring-emerald-600/15 ring-inset"
+      title={salary}
+    >
+      {short}
+    </span>
+  );
+}
+
 export function timeAgo(d: Date | string) {
   const t = typeof d === "string" ? new Date(d) : d;
   const s = (Date.now() - t.getTime()) / 1000;
