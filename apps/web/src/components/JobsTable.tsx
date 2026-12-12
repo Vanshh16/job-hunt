@@ -14,6 +14,8 @@ export type JobRow = {
   location: string | null;
   experience: string | null;
   salary: string | null;
+  payMin: number | null;
+  payMax: number | null;
   url: string | null;
   source: string;
   sourceName: string | null;
@@ -158,7 +160,7 @@ export function JobsTable({ rows, highlight = [] }: { rows: JobRow[]; highlight?
                           {j.experience && !(isInternship(j.title) && /^\s*(intern(ship)?s?|internship role)\s*$/i.test(j.experience)) && <Chip>{j.experience.length > 22 ? j.experience.slice(0, 22) + "…" : j.experience}</Chip>}
                           {j.salary && (
                             <span className="md:hidden">
-                              <PayTag salary={j.salary} />
+                              <PayTag pay={j.payMax != null ? { min: j.payMin ?? j.payMax, max: j.payMax } : null} salary={j.salary} />
                             </span>
                           )}
                         </div>
@@ -170,7 +172,7 @@ export function JobsTable({ rows, highlight = [] }: { rows: JobRow[]; highlight?
                     </div>
                   </td>
                   <td className="hidden py-3.5 pr-4 md:table-cell">
-                    {j.salary ? <PayTag salary={j.salary} max={22} /> : <span className="text-[13px] text-zinc-400">—</span>}
+                    {j.salary ? <PayTag pay={j.payMax != null ? { min: j.payMin ?? j.payMax, max: j.payMax } : null} salary={j.salary} max={22} /> : <span className="text-[13px] text-zinc-400">—</span>}
                   </td>
                   <td className="hidden py-3.5 pr-4 lg:table-cell">
                     <SourceTag source={j.source} sourceName={j.sourceName} sourceRef={j.sourceRef} compact />

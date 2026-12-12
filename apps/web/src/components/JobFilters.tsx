@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Loader2, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUpDown, Loader2, Search, SlidersHorizontal, X } from "lucide-react";
+import { SORTS, type SortKey } from "@/lib/jobQuery";
 import { signalNavStart } from "./NavProgress";
 
 type Group = { name: string; count: number };
@@ -33,11 +34,17 @@ const SOURCE = [
   ["extension", "Web / extension"],
   ["manual", "Manual"],
 ] as const;
-const SORT = [
-  ["", "Best match"],
-  ["newest", "Newest first"],
-  ["deadline", "Deadline soonest"],
-  ["company", "Company A–Z"],
+const SORT = (Object.entries(SORTS) as [SortKey, string][]).map(([k, l]) => [k === "best" ? "" : k, l] as const);
+const PAY = [
+  ["", "Any pay"],
+  ["listed", "Pay listed"],
+  ["10000", "₹10k+/month"],
+  ["20000", "₹20k+/month"],
+  ["30000", "₹30k+/month"],
+  ["50000", "₹50k+/mo · 6 LPA+"],
+  ["83000", "₹83k+/mo · 10 LPA+"],
+  ["125000", "₹1.25L+/mo · 15 LPA+"],
+  ["unpaid", "Unpaid"],
 ] as const;
 
 const LABELS: Record<string, (v: string, groups: Group[]) => string> = {
@@ -48,6 +55,7 @@ const LABELS: Record<string, (v: string, groups: Group[]) => string> = {
   source: (v) => SOURCE.find(([k]) => k === v)?.[1] ?? v,
   group: (v) => `Group: ${v}`,
   min: (v) => SCORE.find(([k]) => k === v)?.[1] ?? v,
+  pay: (v) => PAY.find(([k]) => k === v)?.[1] ?? `₹${Math.round(Number(v) / 1000)}k+/month`,
   posted: (v) => POSTED.find(([k]) => k === v)?.[1] ?? v,
   deadline: (v) => DEADLINE.find(([k]) => k === v)?.[1] ?? v,
 };
@@ -120,7 +128,7 @@ export function JobFilters({ groups, total }: { groups: Group[]; total: number }
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search role, company, skill or location — e.g. react intern bangalore"
+            placeholder="Search roles, companies, skills…"
             className="input pl-9"
             aria-label="Search jobs"
           />
@@ -131,6 +139,7 @@ export function JobFilters({ groups, total }: { groups: Group[]; total: number }
           {toggle("type", "fulltime", "Full-time")}
           {toggle("remote", "1", "Remote")}
           {select("posted", POSTED)}
+          {select("pay", PAY)}
           {select("min", SCORE)}
           <button type="button" onClick={() => setMore((m) => !m)} className={`btn-secondary ${more ? "bg-zinc-50" : ""}`}>
             <SlidersHorizontal className="size-4" />
@@ -201,10 +210,11 @@ export function JobFilters({ groups, total }: { groups: Group[]; total: number }
             </button>
           )}
         </div>
-        <div className="flex items-center gap-2 text-sm text-zinc-500">
-          Sort
+        <label className="flex items-center gap-2 text-sm text-zinc-500">
+          <ArrowUpDown className="size-4 text-zinc-400" />
+          <span className="hidden sm:inline">Sort by</span>
           {select("sort", SORT)}
-        </div>
+        </label>
       </div>
     </div>
   );

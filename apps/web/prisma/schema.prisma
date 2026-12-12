@@ -50,6 +50,8 @@ model Job {
   applyEmail   String?
   description  String?
   salary       String?
+  payMin       Int? // parsed from `salary`: monthly INR (lib/pay.ts)
+  payMax       Int?
   experience   String?
   eligibility  String?
   deadline     DateTime?
@@ -75,6 +77,7 @@ model Job {
   @@index([matchScore])
   @@index([createdAt])
   @@index([sourceName])
+  @@index([payMax])
 }
 
 model Activity {

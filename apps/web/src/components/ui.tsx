@@ -2,6 +2,7 @@
 import type { JobStatus } from "@prisma/client";
 import { Globe, PenLine, Send, type LucideIcon } from "lucide-react";
 import { STATUS_LABEL, STATUS_STYLE } from "@/lib/status";
+import { formatMonthly, type Pay } from "@/lib/pay";
 
 export function PageHeader({
   title,
@@ -185,13 +186,13 @@ export function Chip({ children, tone = "slate" }: { children: React.ReactNode; 
 }
 
 /** Compensation as a compact green tag; long values are shortened, with the full text on hover. */
-export function PayTag({ salary, max = 28 }: { salary: string; max?: number }) {
+export function PayTag({ salary, max = 28, pay }: { salary: string; max?: number; pay?: Pay | null }) {
   const text = salary.replace(/^(stipend|salary|ctc|pay)\s*[:\-]\s*/i, "").trim();
   const short = text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text;
   return (
     <span
       className="inline-flex max-w-full items-center rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-emerald-800 ring-1 ring-emerald-600/15 ring-inset"
-      title={salary}
+      title={pay ? `${salary} · about ${formatMonthly(pay)}` : salary}
     >
       {short}
     </span>

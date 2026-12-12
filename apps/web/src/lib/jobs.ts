@@ -2,6 +2,7 @@ import type { Job, JobStatus, Prisma } from "@prisma/client";
 import { prisma } from "./db";
 import { extractJobs, matchJob, matchJobs, type ExtractedJob, type MatchResult } from "./ai";
 import { getProfile } from "./profile";
+import { parseJobPay } from "./pay";
 import { escapeHtml, notify } from "./telegram";
 export { STATUSES, PIPELINE, STATUS_LABEL } from "./status";
 
@@ -85,6 +86,7 @@ export async function upsertExtractedJob(
   const dedupeKey = dedupeKeyFor({ url: e.url, company: e.company, title: e.title });
   const existing = await prisma.job.findUnique({ where: { dedupeKey } });
   if (existing) return [existing, false];
+  const pay = parseJobPay(e.salary, e.title);
   const job = await prisma.job.create({
     data: {
       dedupeKey,
@@ -96,13 +98,15 @@ export async function upsertExtractedJob(
       applyEmail: e.applyEmail ?? null,
       description: e.description ?? null,
       salary: e.salary ?? null,
+      payMin: pay?.min ?? null,
+      payMax: pay?.max ?? null,
       experience: e.experience ?? null,
       eligibility: e.eligibility ?? null,
       deadline: parseDate(e.deadline),
       source,
       sourceRef: sourceRef ?? null,
       sourceName: meta.sourceName?.slice(0, 200) ?? null,
-      postedAt: meta.postedAt ?? null,
+      postedAt: meta.postedAt ?? new Date(),
       rawText: rawText?.slice(0, 20000) ?? null,
     },
   });

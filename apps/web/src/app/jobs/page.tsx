@@ -21,12 +21,12 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const filters: Prisma.JobWhereInput = { AND: [filterWhere(sp), relevance ? { id: { in: [...relevance.keys()] } } : {}] };
   const where: Prisma.JobWhereInput = { AND: [filters, statusWhere(view)] };
   const select = {
-    id: true, title: true, company: true, location: true, experience: true, salary: true, url: true, source: true, sourceName: true,
+    id: true, title: true, company: true, location: true, experience: true, salary: true, payMin: true, payMax: true, url: true, source: true, sourceName: true,
     sourceRef: true, matchScore: true, matchSummary: true, status: true, deadline: true, postedAt: true, createdAt: true,
   } as const;
 
   // With a search and the default sort, rank by relevance (then fit score, then newest).
-  const rankByRelevance = relevance && !sp.sort;
+  const rankByRelevance = relevance && (!sp.sort || sp.sort === "best");
   const pageJobs = async () => {
     if (!rankByRelevance) return prisma.job.findMany({ where, orderBy: orderBy(sp.sort), skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, select });
     const all = await prisma.job.findMany({ where, select: { id: true, matchScore: true, createdAt: true } });
